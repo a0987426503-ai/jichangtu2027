@@ -3,7 +3,6 @@ import {
   computePlanCostMetrics,
   getCoreProviders,
   getPrimaryMonthlyPlan,
-  SHANYUE_BRAND_ID,
 } from '@/lib/core-guard';
 import { BRAND_INSIGHTS } from '@/lib/brand-insights';
 
@@ -43,8 +42,6 @@ const rawStations = providers.map((p) => {
   const color =
     p.id === 'huanqiuti'
       ? '#059669'
-      : p.id === SHANYUE_BRAND_ID
-      ? '#0284C7'
       : p.id === 'guangsuyun' || p.id === 'lingdongyun' || p.id === 'muguangjiasu' || p.id === 'kuaili'
       ? '#EA580C'
       : p.lineCategory === 'dedicated'
@@ -92,14 +89,14 @@ const OFFSET_MAP: Record<string, [number, number, number, number, 'start' | 'mid
   shenxingjiasu: [10, -44, 0, -15, 'middle'],
   liulianyuan: [-8, -10, -13, 4, 'end'],
   yinxingren: [-6, 16, -14, 4, 'end'],
-  shanyue: [42, -2, 16, 4, 'start'],
+  shanyue: [0, 0, 14, 4, 'start'],
   feiv: [-4, 26, 14, 8, 'start'],
   tiziyun: [18, -28, 14, -6, 'start'],
   langwang: [0, 0, 0, -16, 'middle'],
 };
 
 const stations: StationPoint[] = rawStations.map((s) => {
-  const normX = (s.minPrice - 9) / (31 - 9);
+  const normX = (s.minPrice - 7) / (31 - 7);
   const clampedCost = Math.min(0.51, Math.max(0.13, s.costPerGb));
   const normY = (clampedCost - 0.13) / (0.51 - 0.13);
   const [dx, dy, labelDx, labelDy, textAnchor] = OFFSET_MAP[s.id] ?? [0, 0, 0, -16, 'middle'];
@@ -122,12 +119,11 @@ const defaultStation = stations[0];
         2027 核心 20 家机场「月付门槛 × 单 GB 成本」交互坐标图谱（点击站点查看套餐详情）
       </strong>
       <div style="font-size:0.78rem;color:var(--jt-ink-muted);">
-        横轴：入门月付（¥9.9–¥30）｜纵轴：主力月付单 GB（¥0.147–¥0.500/GB，越靠左下门槛越低且单价越优）
+        横轴：入门月付（¥8–¥30）｜纵轴：主力月付单 GB（¥0.147–¥0.500/GB，越靠左下门槛越低且单价越优）
       </div>
     </div>
     <div class="jt-atlas-legend">
       <span class="jt-legend-item"><span class="jt-nav-dot jt-dot-emerald"></span>1号 IEPL/IPLC 干线</span>
-      <span class="jt-legend-item"><span class="jt-nav-dot jt-dot-cerulean"></span>#11 闪跃 4 档官图锁定</span>
       <span class="jt-legend-item"><span class="jt-nav-dot jt-dot-violet"></span>3号 BGP/多线干线</span>
       <span class="jt-legend-item"><span class="jt-nav-dot jt-dot-ochre"></span>4号 优惠/口径提示线</span>
     </div>
@@ -155,8 +151,8 @@ const defaultStation = stations[0];
           </g>
         );
       })}
-      {[10, 15, 20, 25, 30].map((priceTick) => {
-        const tx = Math.round(90 + ((priceTick - 9) / (31 - 9)) * 970);
+      {[8, 12, 16, 20, 25, 30].map((priceTick) => {
+        const tx = Math.round(90 + ((priceTick - 7) / (31 - 7)) * 970);
         return (
           <g>
             <line x1={tx} y1="36" x2={tx} y2="345" stroke="#E2E8F0" stroke-dasharray="4 4"/>
@@ -171,7 +167,7 @@ const defaultStation = stations[0];
       <line x1="72" y1="345" x2="1115" y2="345" stroke="#111827" stroke-width="1.5"/>
       <line x1="72" y1="36" x2="72" y2="345" stroke="#111827" stroke-width="1.5"/>
 
-      <!-- 地铁引导连线：#1 环球梯 -> #11 闪跃 -> #8 光速云 -> #7 极连云 -->
+      <!-- 地铁引导连线 -->
       <polyline
         fill="none"
         stroke="#CBD5E1"
@@ -186,7 +182,7 @@ const defaultStation = stations[0];
 
       <!-- 20 家品牌站点气泡 -->
       {stations.map((s) => {
-        const isSpecial = s.id === 'huanqiuti' || s.id === 'shanyue' || s.id === 'guangsuyun';
+        const isSpecial = s.id === 'huanqiuti' || s.id === 'guangsuyun';
         const r = s.id === 'huanqiuti' ? 13 : isSpecial ? 10.5 : 8.5;
         return (
           <g
@@ -335,7 +331,6 @@ const defaultStation = stations[0];
     // Expose filter hook for homepage pills
     window.__jtApplyAtlasFilter = function (mode) {
       document.querySelectorAll('.jt-station-node, .jt-rail-chip').forEach(function (el) {
-        var id = el.getAttribute('data-station-id');
         var minPrice = Number(el.getAttribute('data-min-price') || '99');
         var hasPromo = el.getAttribute('data-has-promo') === '1';
         var onetime = el.getAttribute('data-onetime') === '1';
@@ -343,7 +338,6 @@ const defaultStation = stations[0];
         var match = true;
         if (mode === 'budget') match = minPrice <= 20;
         else if (mode === 'promo') match = hasPromo;
-        else if (mode === 'shanyue') match = id === 'shanyue';
         else if (mode === 'onetime') match = onetime;
         else if (mode === 'dedicated') match = dedicated;
         el.classList.toggle('is-dimmed', !match);

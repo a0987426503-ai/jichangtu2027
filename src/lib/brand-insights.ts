@@ -67,10 +67,10 @@ export const BRAND_INSIGHTS: Record<string, BrandInsight> = {
     clientMatchTip: 'IEPL/BGP 专线搭配 VLESS，适合多终端工作流。',
   },
   shanyue: {
-    transitTag: '3号专线 · 闪跃4款官方截图锁定',
-    fitScenario: '重视 1× 倍率透明消耗、晚高峰不限速与原生 IP 解锁的用户',
-    pricingObservation: '官方截图锁定 4 款：年付 ¥96（60GB/月）、年付高配 ¥180（120GB/月）、闪动 Flicker ¥24/150GB、飞跃 Leap ¥44/300GB，全部标注全 IPLC 专线与 1 倍倍率。',
-    clientMatchTip: '官方资料明确标注 Flicker/Leap 原生 IP 支持主流流媒体及 ChatGPT、TikTok。',
+    transitTag: '1号干线 · 全 IPLC 六档',
+    fitScenario: '从 ¥8 轻度试线、150GB–600GB 月付到年付长持的全梯队需求',
+    pricingObservation: '公开六档方案：微光 Mini ¥8/5GB、闪动 Flicker ¥24/150GB、飞跃 Leap ¥44/300GB、瞬移 Teleport ¥84/600GB、闪跃年付版 ¥96/年（60GB/月重置）、跃迁 Warp ¥134/年（1TB 整年总量），全节点 1× 倍率；支持优惠码 shanyue（以结算页实时抵扣为准）。',
+    clientMatchTip: '适配主流开源客户端订阅，购买前可按自身月流量需求选择月付重置或跃迁 Warp 年付整包。',
   },
   lingdongyun: {
     transitTag: '4号预警线 · 整年总量年付警示',

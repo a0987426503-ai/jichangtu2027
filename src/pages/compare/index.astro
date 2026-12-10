@@ -30,7 +30,7 @@ const comparePayload = providers.map((p) => {
     couponText: p.discountCode
       ? `${p.discountCode}${p.discountBenefit ? '（' + p.discountBenefit + '）' : ''} · ${p.discountStatusLabel}`
       : '无官方优惠码 · 公开定价直购',
-    shanyueNote: p.id === 'shanyue' ? '全IPLC · 全节点1×倍率 · 晚高峰不限速' : '以官网实时规则为准',
+    shanyueNote: p.id === 'shanyue' ? '全IPLC · 1×倍率（共6档）' : '以官网实时规则为准',
   };
 });
 
@@ -54,7 +54,7 @@ const schemas = [
       <div class="jt-stage-top">
         <span class="jt-kicker">SIDE-BY-SIDE MATRIX · 核心 20 家任意三栏比对</span>
         <h1 class="jt-h1">多品牌套餐、周期口径与优惠边界并行对比器</h1>
-        <p class="jt-lead">自由切换 3 栏对比位（默认对比 #1 环球梯、#8 光速云含 AMM 与 #11 闪跃 4 档 1× 方案）。</p>
+        <p class="jt-lead">自由切换 3 栏对比位（默认对比 #1 环球梯、#9 光速云含 AMM 与 #7 闪跃 6 档方案）。</p>
       </div>
     </div>
   </section>
@@ -94,8 +94,8 @@ const schemas = [
             <tr>
               <th style="width:160px;">对比维度</th>
               <th id="thA">#1 环球梯</th>
-              <th id="thB">#8 光速云</th>
-              <th id="thC">#11 闪跃</th>
+              <th id="thB">#9 光速云</th>
+              <th id="thC">#7 闪跃</th>
             </tr>
           </thead>
           <tbody id="jtCompareBody"></tbody>

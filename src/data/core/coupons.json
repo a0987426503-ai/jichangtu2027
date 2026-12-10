@@ -78,9 +78,22 @@
     "statusLabel": "历史资料已收录 · 结算页确认实时有效性"
   },
   {
+    "brandId": "shanyue",
+    "brandName": "闪跃",
+    "rankReference": 7,
+    "discountCode": "shanyue",
+    "discountBenefit": "官方优惠码（以官网结算页实时抵扣为准）",
+    "eligibility": "以闪跃官网结账页适用套餐周期与账户规则为准",
+    "validPeriod": "公开资料同步收录 · 请于官网结账页输入 shanyue 确认实时抵扣",
+    "source": "闪跃（#7）最新公开资料同步收录",
+    "checkedAt": "2026-12-11",
+    "verificationStatus": "snapshot_recorded",
+    "statusLabel": "已收录官方码 · 结算页确认实时抵扣"
+  },
+  {
     "brandId": "jilian",
     "brandName": "极连云",
-    "rankReference": 7,
+    "rankReference": 8,
     "discountCode": "JLY888",
     "discountBenefit": "未单列固定折扣率（以官网结算页实时抵扣为准）",
     "eligibility": "以官网结账页适用套餐周期与账户规则为准",
@@ -93,7 +106,7 @@
   {
     "brandId": "guangsuyun",
     "brandName": "光速云",
-    "rankReference": 8,
+    "rankReference": 9,
     "discountCode": "AMM",
     "discountBenefit": "新人注册8折",
     "eligibility": "新人注册首次下单专享",
@@ -106,7 +119,7 @@
   {
     "brandId": "yinxingren",
     "brandName": "隐形人",
-    "rankReference": 9,
+    "rankReference": 10,
     "discountCode": null,
     "discountBenefit": null,
     "eligibility": "直接按官方公开标准价选购，无需填写优惠码",
@@ -119,19 +132,6 @@
   {
     "brandId": "feiv",
     "brandName": "飞V",
-    "rankReference": 10,
-    "discountCode": null,
-    "discountBenefit": null,
-    "eligibility": "直接按官方公开标准价选购，无需填写优惠码",
-    "validPeriod": "长期公开标准定价（无对应折扣码字段）",
-    "source": "核心 20 家公开标准定价资料",
-    "checkedAt": "2026-12-10",
-    "verificationStatus": "no_coupon",
-    "statusLabel": "无官方优惠码 · 公开定价直购"
-  },
-  {
-    "brandId": "shanyue",
-    "brandName": "闪跃",
     "rankReference": 11,
     "discountCode": null,
     "discountBenefit": null,

@@ -8,7 +8,6 @@ import {
   getCoreProviders,
   getPlansByBrand,
   getPrimaryMonthlyPlan,
-  SHANYUE_BRAND_ID,
 } from '@/lib/core-guard';
 import { BRAND_INSIGHTS } from '@/lib/brand-insights';
 import { getAllFaqs } from '@/lib/faqs';
@@ -146,12 +145,6 @@ if (faqSchema) schemas.push(faqSchema);
               </tbody>
             </table>
           </div>
-
-          {provider.id === SHANYUE_BRAND_ID && (
-            <div class="jt-callout" style="margin-top:0.85rem;">
-              <strong>闪跃官方套餐截图补充核定（2026-12-10）：</strong>全 IPLC 专线、所有节点 1 倍倍率、晚高峰不限速；闪动 (Flicker) 与飞跃 (Leap) 官方标注原生 IP 解锁主流流媒体及 ChatGPT、TikTok。
-            </div>
-          )}
         </div>
 
         <div class="jt-card" style="margin-bottom:1.1rem;">

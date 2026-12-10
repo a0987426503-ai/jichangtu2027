@@ -2,12 +2,12 @@
   "schemaVersion": "1.0.0",
   "project": "机场图 (jichangtu2027.top)",
   "importMode": "read_only_core_20_snapshot",
-  "lockedAt": "2026-12-10T17:45:00.000Z",
+  "lockedAt": "2026-12-11T04:20:00.000Z",
   "upstreamOrigin": "D:\\公司赞助\\tizizhijia2027.click\\src\\data\\core",
   "officialProvidersCount": 20,
-  "plansCount": 61,
+  "plansCount": 63,
   "flagshipRank1Id": "huanqiuti",
-  "shanyuePlansCount": 4,
+  "shanyuePlansCount": 6,
   "shanyueLockedAffUrl": "https://pps123.flashleapaff.com/#/?code=bXTk7wDp",
   "guangsuyunCouponLock": {
     "code": "AMM",
@@ -18,18 +18,18 @@
   "checksums": {
     "providers": {
       "file": "src/data/core/providers.json",
-      "sha256": "fa387276268a4f435086bef9517301ecb4ac2a27de9f3dded9e76e8deabe0eb1",
-      "bytes": 31552
+      "sha256": "597ccd6012b3a6d37561cf9761c309f023160b22c1d94fa044496eeacf5d69ed",
+      "bytes": 31757
     },
     "plans": {
       "file": "src/data/core/plans.json",
-      "sha256": "cf72bdaee894476cb9eca2879a3502976185156f4e5243441ededd051a42c56c",
-      "bytes": 21450
+      "sha256": "8ab59b97a651e52341419dd0ffeaddf80c4a4fd0fa156ff4fe9aea736c47559a",
+      "bytes": 22187
     },
     "affLinks": {
       "file": "src/data/core/aff-links.json",
-      "sha256": "c0c93c8a7cc6f8457f297b6b1beb4f14ad1f4af71f9a70b6d4b4dcd49d722a60",
-      "bytes": 16713
+      "sha256": "220873712db398c83b543215b515b22596224fdb2b1413ce6d0fe91073d6c916",
+      "bytes": 16828
     },
     "rawAffLinks": {
       "file": "src/data/core/raw-aff-links.json",
@@ -38,13 +38,13 @@
     },
     "coupons": {
       "file": "src/data/core/coupons.json",
-      "sha256": "582500954bc57512926e3dcb264a911318529362b52860bcd10194abf7624598",
-      "bytes": 11737
+      "sha256": "c17509f0ba5285e44bf5776281caa1f692ea2092356a7fe73d94242cb62d55ef",
+      "bytes": 11852
     },
     "ledger": {
       "file": "src/data/core/data-issues-ledger.json",
-      "sha256": "88b19bdb7c8b507159a8a20e5065b7e170a07dd7389fb2500406b2a9305471f1",
-      "bytes": 8679
+      "sha256": "a8d08e2196ed42b4084883e95330cd2265375c2c370738b3354632ef34179567",
+      "bytes": 8685
     }
   }
 }

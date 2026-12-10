@@ -22,11 +22,11 @@ export const LOCKED_BRAND_ORDER = [
   'shenxingjiasu',
   'liulianyuan',
   'shandianshu',
+  'shanyue',
   'jilian',
   'guangsuyun',
   'yinxingren',
   'feiv',
-  'shanyue',
   'lingdongyun',
   'tiziyun',
   'muguangjiasu',
@@ -108,7 +108,7 @@ const CouponSchema = z.object({
 });
 
 const parsedProviders = z.array(ProviderSchema).length(20).parse(rawProviders);
-const parsedPlans = z.array(PlanSchema).length(61).parse(rawPlans);
+const parsedPlans = z.array(PlanSchema).length(63).parse(rawPlans);
 const parsedCoupons = z.array(CouponSchema).length(20).parse(rawCoupons);
 
 // Verify rank lock & flagship #1

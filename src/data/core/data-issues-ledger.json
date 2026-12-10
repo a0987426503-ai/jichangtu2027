@@ -2,7 +2,7 @@
   "generatedAt": "2026-12-10T00:00:00.000Z",
   "sourceVersion": "latest-confirmed-24",
   "totalIssuesCount": 26,
-  "note": "已基于官方套餐截图补全闪跃 4 款套餐并移除历史过期文案，保留年付总量与区间配额前台保护规则。",
+  "note": "已完成闪跃（#7）6 档套餐、优惠码 shanyue 及第 8–11 名顺延校准，保留年付总量与区间配额前台保护规则。",
   "issues": [
     {
       "issueId": "ISSUE-AFF-DIFF-dalaoyun",

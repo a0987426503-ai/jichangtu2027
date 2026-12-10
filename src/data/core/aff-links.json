@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "sourceVersion": "latest-confirmed-24",
-  "lockedAt": "2026-12-10",
+  "lockedAt": "2026-12-11",
   "officialBrandsCount": 20,
   "officialBrandsAff": [
     {
@@ -101,6 +101,22 @@
       "discountStatusLabel": "历史资料已收录 · 结算页确认实时有效性"
     },
     {
+      "brandId": "shanyue",
+      "brandName": "闪跃",
+      "affiliateUrl": "https://pps123.flashleapaff.com/#/?code=bXTk7wDp",
+      "affiliateCode": "bXTk7wDp",
+      "discountCode": "shanyue",
+      "sourceVersion": "latest-confirmed-24",
+      "status": "locked_official_20",
+      "discountBenefit": "官方优惠码（以官网结算页实时抵扣为准）",
+      "discountEligibility": "以闪跃官网结账页适用套餐周期与账户规则为准",
+      "discountValidUntil": "公开资料同步收录 · 请于官网结账页输入 shanyue 确认实时抵扣",
+      "discountSource": "闪跃（#7）最新公开资料同步收录",
+      "discountVerifiedAt": "2026-12-11",
+      "discountVerificationStatus": "snapshot_recorded",
+      "discountStatusLabel": "已收录官方码 · 结算页确认实时抵扣"
+    },
+    {
       "brandId": "jilian",
       "brandName": "极连云",
       "affiliateUrl": "https://haozevpn.jlyvipaff.com/#/?code=jwCMOvQO",
@@ -153,22 +169,6 @@
       "brandName": "飞V",
       "affiliateUrl": "https://5qf0zkp6ut.flyvttt.sbs/#/?code=gpjPGyNB",
       "affiliateCode": "gpjPGyNB",
-      "discountCode": null,
-      "sourceVersion": "latest-confirmed-24",
-      "status": "locked_official_20",
-      "discountBenefit": null,
-      "discountEligibility": "直接按官方公开标准价选购，无需填写优惠码",
-      "discountValidUntil": "长期公开标准定价（无对应折扣码字段）",
-      "discountSource": "核心 20 家公开标准定价资料",
-      "discountVerifiedAt": "2026-12-10",
-      "discountVerificationStatus": "no_coupon",
-      "discountStatusLabel": "无官方优惠码 · 公开定价直购"
-    },
-    {
-      "brandId": "shanyue",
-      "brandName": "闪跃",
-      "affiliateUrl": "https://pps123.flashleapaff.com/#/?code=bXTk7wDp",
-      "affiliateCode": "bXTk7wDp",
       "discountCode": null,
       "sourceVersion": "latest-confirmed-24",
       "status": "locked_official_20",

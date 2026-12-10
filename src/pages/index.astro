@@ -9,7 +9,6 @@ import {
   getCoreProviders,
   getPlansByBrand,
   getPrimaryMonthlyPlan,
-  SHANYUE_BRAND_ID,
 } from '@/lib/core-guard';
 import { BRAND_INSIGHTS } from '@/lib/brand-insights';
 import { getArticleRegistry, getPublishedArticles } from '@/lib/articles';
@@ -18,8 +17,6 @@ import { SITE_DOMAIN, SITE_NAME } from '@/lib/nav';
 import { buildBreadcrumbSchema, buildFaqSchema } from '@/lib/seo';
 
 const providers = getCoreProviders();
-const shanyue = providers.find((p) => p.id === SHANYUE_BRAND_ID);
-const shanyuePlans = shanyue ? getPlansByBrand(shanyue.id) : [];
 
 const registryCount = getArticleRegistry().length;
 const publishedArticles = getPublishedArticles();
@@ -89,7 +86,7 @@ const schemas: Record<string, unknown>[] = [
   {
     '@type': 'CollectionPage',
     name: `${SITE_NAME}：四线地铁拓扑图谱、核心 20 家机场坐标选型与工程图站`,
-    description: '独立原创跨境网络工程图站，锁定核心 20 家品牌与 61 条官方套餐（环球梯固定 #1），提供交互坐标选型、单 GB 算价器及 36 张原创网络原理 SVG 图解。',
+    description: '独立原创跨境网络工程图站，锁定核心 20 家品牌与 63 条官方套餐（环球梯固定 #1），提供交互坐标选型、单 GB 算价器及 36 张原创网络原理 SVG 图解。',
   },
   buildBreadcrumbSchema([{ name: '首页', path: '/' }]),
   {
@@ -105,7 +102,7 @@ const schemas: Record<string, unknown>[] = [
   },
   {
     '@type': 'Dataset',
-    name: '机场图核心 20 家机场与 61 条官方套餐公开参数数据集',
+    name: '机场图核心 20 家机场与 63 条官方套餐公开参数数据集',
     description: '严格收录 20 家核心品牌公开套餐价格、每月重置/整年总量/不限时口径及优惠码核对边界。',
     dateModified: '2026-12-10',
   },
@@ -116,7 +113,7 @@ if (faqSchema) schemas.push(faqSchema);
 <BaseLayout
   seo={{
     title: '机场图（jichangtu2027.top）｜20家核心机场坐标图谱、单GB精算与全栈代理图解',
-    description: '机场图（jichangtu2027.top）以四线地铁拓扑图谱呈现核心20家专线机场坐标选型（环球梯固定#1、闪跃4档1倍倍率）、单GB精算器、36张原创网络原理图与全平台工程指南。',
+    description: '机场图（jichangtu2027.top）以四线地铁拓扑图谱呈现核心20家专线机场坐标选型（环球梯固定#1）、单GB精算器、36张原创网络原理图与全平台工程指南。',
     path: '/',
     schemas,
   }}
@@ -128,7 +125,7 @@ if (faqSchema) schemas.push(faqSchema);
         <span class="jt-kicker">TRANSIT TOPOLOGY ATLAS · 核心 20 家锁定序列 · 2027 独立原创图站</span>
         <h1 class="jt-h1">机场图：用一张交互坐标图看懂 20 家核心机场与跨境代理工程</h1>
         <p class="jt-lead">
-          严格锁定自有 20 家核心品牌（#1 环球梯，#11 闪跃 4 档 1× 倍率官图方案，#8 光速云优惠码 <code class="jt-mono">AMM</code>），配合单 GB 精算模型与 36 张原创 SVG 拓扑原理图，杜绝虚假测速跑分。
+          严格锁定自有 20 家核心品牌与 63 条官方套餐（#1 环球梯，#9 光速云优惠码 <code class="jt-mono">AMM</code>），配合单 GB 精算模型与 36 张原创 SVG 拓扑原理图，杜绝虚假测速跑分。
         </p>
 
         <div class="jt-filter-pills" id="jtStageFilters" role="group" aria-label="图谱与名录快速筛选">
@@ -136,7 +133,6 @@ if (faqSchema) schemas.push(faqSchema);
           <button type="button" class="jt-pill" data-filter="budget">月付门槛 ≤ ¥20</button>
           <button type="button" class="jt-pill" data-filter="dedicated">IPLC / IEPL 专线</button>
           <button type="button" class="jt-pill" data-filter="promo">收录有优惠码</button>
-          <button type="button" class="jt-pill" data-filter="shanyue">闪跃 4 档官图锁定</button>
           <button type="button" class="jt-pill" data-filter="onetime">含一次性不限时包</button>
         </div>
       </div>
@@ -145,7 +141,7 @@ if (faqSchema) schemas.push(faqSchema);
     </div>
   </section>
 
-  <!-- Zone 2：可折叠手风琴紧凑名录（展开看 61 条官方套餐，避免一屏纯大表格堆砌） -->
+  <!-- Zone 2：可折叠手风琴紧凑名录（展开看 63 条官方套餐，避免一屏纯大表格堆砌） -->
   <section class="jt-section">
     <div class="jt-container">
       <div class="jt-sec-head">
@@ -168,11 +164,10 @@ if (faqSchema) schemas.push(faqSchema);
           const brandPlans = getPlansByBrand(p.id);
           const insight = BRAND_INSIGHTS[p.id];
           const isRank1 = p.rankReference === 1;
-          const isShanyue = p.id === SHANYUE_BRAND_ID;
           const isAmm = p.id === 'guangsuyun';
           return (
             <details
-              class={`jt-acc-item ${isRank1 ? 'is-rank1' : isShanyue ? 'is-shanyue' : isAmm ? 'is-amm' : ''}`}
+              class={`jt-acc-item ${isRank1 ? 'is-rank1' : isAmm ? 'is-amm' : ''}`}
               open={isRank1}
               data-brand-id={p.id}
               data-min-price={p.minMonthlyPrice}
@@ -274,43 +269,6 @@ if (faqSchema) schemas.push(faqSchema);
           );
         })}
       </div>
-
-      <!-- 闪跃 #11 官方4款截图方案专项核对带 -->
-      {shanyue && (
-        <div class="jt-card" style="margin-top:1.25rem;border-left:5px solid var(--jt-cerulean);background:var(--jt-cerulean-soft);">
-          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.65rem;margin-bottom:0.75rem;">
-            <div>
-              <span class="jt-badge jt-badge-cerulean jt-mono">第 11 名专档 · 官方套餐截图核定</span>
-              <h3 style="margin-top:0.35rem;font-size:1.06rem;">闪跃（全 IPLC · 全节点 1× 倍率 · 晚高峰不限速）</h3>
-            </div>
-            <div style="display:flex;gap:0.45rem;">
-              <a href="/atlas/shanyue/" class="jt-btn jt-btn-outline jt-btn-sm">查看闪跃档案</a>
-              <a href="/go/shanyue/" rel="sponsored nofollow noopener noreferrer" target="_blank" class="jt-btn jt-btn-cerulean jt-btn-sm">
-                前往闪跃最新通道 ↗
-              </a>
-            </div>
-          </div>
-          <div class="jt-plan-row-grid" style="margin-top:0;">
-            {shanyuePlans.map((sp) => {
-              const sm = computePlanCostMetrics(sp);
-              return (
-                <div class="jt-plan-cell">
-                  <strong style="font-size:0.9rem;">{sp.name}</strong>
-                  <div class="jt-mono" style="font-size:1.05rem;font-weight:800;color:var(--jt-cerulean-deep);margin:0.2rem 0;">
-                    定价 ¥{sp.price}（{sp.period === 'year' ? '年付周期' : '月付周期'}）
-                  </div>
-                  <div class="jt-mono" style="font-size:0.8rem;font-weight:700;">
-                    月重置 {sp.dataGb}GB · 合 ¥{sm.costPerGb.toFixed(3)}/GB
-                  </div>
-                  <div style="font-size:0.75rem;color:var(--jt-ink-muted);margin-top:0.25rem;">
-                    官方资料：1× 倍率不限速，{sp.period === 'month' ? '原生 IP 适配主流流媒体与 AI' : '适合全年稳定长持'}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
     </div>
   </section>
 
@@ -359,7 +317,7 @@ if (faqSchema) schemas.push(faqSchema);
           <h2 style="margin-top:0.4rem;">单 GB 精算实验台与原创 SVG 原理图舞台</h2>
         </div>
         <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
-          <a href="/calculator/" class="jt-btn jt-btn-outline jt-btn-sm">打开完整 61 套餐算价器 →</a>
+          <a href="/calculator/" class="jt-btn jt-btn-outline jt-btn-sm">打开完整 63 套餐算价器 →</a>
           <a href="/diagrams/" class="jt-btn jt-btn-cerulean jt-btn-sm">浏览全部 36 张 SVG 图谱 →</a>
         </div>
       </div>
@@ -456,7 +414,7 @@ if (faqSchema) schemas.push(faqSchema);
 
       <div class="jt-card" style="margin-top:1.15rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.85rem;">
         <div style="font-size:0.86rem;color:var(--jt-ink-body);max-width:880px;">
-          <strong>公开资料收录口径声明：</strong>机场图严格锁定 20 家核心品牌（#1 环球梯）与 61 条官方套餐，不引入任何第三方目录品牌；不伪造测速截图与延迟跑分；光速云优惠码 <code class="jt-mono">AMM</code>（新人8折）保留「补充资料已收录 · 需官网结算页核销确认」原有边界。
+          <strong>公开资料收录口径声明：</strong>机场图严格锁定 20 家核心品牌（#1 环球梯）与 63 条官方套餐，不引入任何第三方目录品牌；不伪造测速截图与延迟跑分；光速云优惠码 <code class="jt-mono">AMM</code>（新人8折）保留「补充资料已收录 · 需官网结算页核销确认」原有边界。
         </div>
         <a href="/methodology/" class="jt-btn jt-btn-outline jt-btn-sm">阅读公开方法论 →</a>
       </div>
@@ -478,8 +436,6 @@ if (faqSchema) schemas.push(faqSchema);
             window.__jtApplyAtlasFilter(mode);
           }
           accItems.forEach(function (item) {
-            var id = item.getAttribute('data-brand-id');
-            var price = Number(item.getAttribute('data-min-price') || '99');
             var promo = item.getAttribute('data-has-promo') === '1';
             var dedicated = item.getAttribute('data-dedicated') === '1';
             var onetime = item.getAttribute('data-onetime') === '1';
@@ -487,7 +443,6 @@ if (faqSchema) schemas.push(faqSchema);
             if (mode === 'budget') ok = price <= 20;
             else if (mode === 'promo') ok = promo;
             else if (mode === 'dedicated') ok = dedicated;
-            else if (mode === 'shanyue') ok = id === 'shanyue';
             else if (mode === 'onetime') ok = onetime;
             item.style.display = ok ? '' : 'none';
           });

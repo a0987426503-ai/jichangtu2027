@@ -8,6 +8,9 @@ import { buildBreadcrumbSchema } from '@/lib/seo';
 const providers = getCoreProviders();
 const coupons = getCoreCoupons();
 const guangsuyun = providers.find((p) => p.id === 'guangsuyun')!;
+const pendingCount = coupons.filter((c) => c.verificationStatus === 'recorded_pending_checkout').length;
+const snapshotCount = coupons.filter((c) => c.verificationStatus === 'snapshot_recorded').length;
+const noCouponCount = coupons.filter((c) => c.verificationStatus === 'no_coupon').length;
 
 const schemas = [
   buildBreadcrumbSchema([
@@ -19,7 +22,7 @@ const schemas = [
 <BaseLayout
   seo={{
     title: '官方优惠码台账 2027｜光速云 AMM 证据边界与核心20家优惠汇总 - 机场图',
-    description: '完整核查核心 20 家机场优惠码状态：光速云新人8折 AMM（保留结算页核销边界）、12 家历史快照优惠码与 7 家公开定价直购。',
+    description: `完整核查核心 20 家机场优惠码状态：光速云新人8折 AMM（保留结算页核销边界）、${snapshotCount} 家历史与同步收录优惠码及 ${noCouponCount} 家公开定价直购。`,
     path: '/coupons/',
     schemas,
   }}
@@ -30,13 +33,13 @@ const schemas = [
         <span class="jt-kicker">PROMO GOVERNANCE · 真实证据边界零虚构</span>
         <h1 class="jt-h1">20 家核心机场官方优惠码与核销边界台账</h1>
         <p class="jt-lead">
-          严格区分「补充活动录入（需结算页应用核销）」「历史快照收录（12 家）」与「公开定价直购（7 家）」，绝不将未取得实单回执的代码包装为已核销成功。
+          严格区分「补充活动录入（需结算页应用核销）」「历史快照与同步收录（{snapshotCount} 家）」与「公开定价直购（{noCouponCount} 家）」，绝不将未取得实单回执的代码包装为已核销成功。
         </p>
         <div class="jt-filter-pills" id="jtCouponFilters">
           <button type="button" class="jt-pill is-active" data-cfilter="all">全部 20 家</button>
-          <button type="button" class="jt-pill" data-cfilter="recorded_pending_checkout">补充待核销 (1 家 · AMM)</button>
-          <button type="button" class="jt-pill" data-cfilter="snapshot_recorded">历史快照收录 (12 家)</button>
-          <button type="button" class="jt-pill" data-cfilter="no_coupon">无码公开直购 (7 家)</button>
+          <button type="button" class="jt-pill" data-cfilter="recorded_pending_checkout">补充待核销 ({pendingCount} 家 · AMM)</button>
+          <button type="button" class="jt-pill" data-cfilter="snapshot_recorded">已收录优惠码 ({snapshotCount} 家)</button>
+          <button type="button" class="jt-pill" data-cfilter="no_coupon">无码公开直购 ({noCouponCount} 家)</button>
         </div>
       </div>
     </div>
@@ -48,7 +51,7 @@ const schemas = [
       <div class="jt-card" style="border-left:5px solid var(--jt-ochre);background:var(--jt-ochre-soft);margin-bottom:1.25rem;">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:0.75rem;">
           <div>
-            <span class="jt-badge jt-badge-ochre jt-mono">重点核对 · #8 光速云 (guangsuyun)</span>
+            <span class="jt-badge jt-badge-ochre jt-mono">重点核对 · #{guangsuyun.rankReference} 光速云 (guangsuyun)</span>
             <h2 style="font-size:1.2rem;margin-top:0.35rem;">光速云优惠码 AMM（新人注册 8 折 · 保留原有证据边界）</h2>
           </div>
           <div style="display:flex;gap:0.5rem;">
