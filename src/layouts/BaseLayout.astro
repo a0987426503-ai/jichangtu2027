@@ -1,0 +1,214 @@
+---
+import '@/styles/tokens.css';
+import '@/styles/components.css';
+import { FOOTER_GROUPS, PRIMARY_NAV, SITE_DOMAIN, SITE_NAME } from '@/lib/nav';
+import { buildBaseGraph, buildCanonical, getSiteVerifications, SITE_ORIGIN } from '@/lib/seo';
+import type { PageSeoMeta } from '@/types/core';
+
+interface Props {
+  seo: PageSeoMeta;
+}
+
+const { seo } = Astro.props;
+const canonicalUrl = buildCanonical(seo.path);
+const robotsContent = `${seo.noindex ? 'noindex' : 'index'}, ${seo.nofollow ? 'nofollow' : 'follow'}`;
+const verifications = getSiteVerifications();
+const ogImageUrl = `${SITE_ORIGIN}/assets/og-cover.svg`;
+
+const jsonLdGraph = {
+  '@context': 'https://schema.org',
+  '@graph': [...buildBaseGraph(), ...(seo.schemas ?? [])],
+};
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{seo.title}</title>
+    <meta name="description" content={seo.description} />
+    <meta name="robots" content={robotsContent} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <meta property="og:type" content={seo.ogType ?? 'website'} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={seo.title} />
+    <meta property="og:description" content={seo.description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={seo.title} />
+    <meta name="twitter:description" content={seo.description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    {seo.ogType === 'article' && seo.updatedAt && (
+      <meta property="article:modified_time" content={seo.updatedAt} />
+    )}
+    {verifications.google && <meta name="google-site-verification" content={verifications.google} />}
+    {verifications.bing && <meta name="msvalidate.01" content={verifications.bing} />}
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLdGraph)} />
+  </head>
+  <body>
+    <a class="jt-skip" href="#main-content">跳至正文内容</a>
+
+    <header class="jt-header">
+      <div class="jt-header-spectrum" aria-hidden="true"></div>
+      <div class="jt-container jt-header-row">
+        <a href="/" class="jt-brand" aria-label={`${SITE_NAME} 首页`}>
+          <img src="/assets/logo-jichangtu.svg" alt={`${SITE_NAME} 四线拓扑图标`} width="36" height="36" />
+          <span class="jt-brand-meta">
+            <span class="jt-brand-name">{SITE_NAME}</span>
+            <span class="jt-brand-domain">{SITE_DOMAIN.toUpperCase()}</span>
+          </span>
+        </a>
+
+        <nav class="jt-nav" aria-label="主导航">
+          {PRIMARY_NAV.map((item) => {
+            const isActive =
+              item.href === '/'
+                ? seo.path === '/'
+                : seo.path === item.href || seo.path.startsWith(item.href);
+            return (
+              <div class="jt-nav-item">
+                <a
+                  href={item.href}
+                  class={`jt-nav-link ${isActive ? 'is-active' : ''}`}
+                  aria-haspopup={item.children ? 'true' : undefined}
+                >
+                  {item.lineColor && <span class={`jt-nav-dot jt-dot-${item.lineColor}`} aria-hidden="true"></span>}
+                  {item.label}
+                  {item.children && <span aria-hidden="true" style="font-size:0.7rem;opacity:0.65;">▾</span>}
+                </a>
+                {item.children && (
+                  <div class="jt-dropdown">
+                    {item.children.map((sub) => (
+                      <a href={sub.href}>
+                        <span class="jt-dropdown-label">{sub.label}</span>
+                        <span class="jt-dropdown-desc">{sub.desc}</span>
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </nav>
+
+        <div class="jt-header-actions">
+          <a href="/search/" class="jt-icon-btn" aria-label="全站搜索">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M16.5 16.5 21 21" stroke-linecap="round" />
+            </svg>
+            <span>搜索</span>
+          </a>
+          <button
+            type="button"
+            class="jt-icon-btn jt-mobile-toggle"
+            id="jtMobileMenuBtn"
+            aria-expanded="false"
+            aria-controls="jtMobileDrawer"
+          >
+            导航 ☰
+          </button>
+        </div>
+      </div>
+
+      <div id="jtMobileDrawer" class="jt-mobile-drawer" aria-label="移动端菜单">
+        <div class="jt-container" style="display:grid;gap:0.85rem;">
+          {PRIMARY_NAV.map((item) => (
+            <div style="border-bottom:1px solid var(--jt-line-hair);padding-bottom:0.65rem;">
+              <a href={item.href} style="font-weight:800;font-size:0.96rem;color:var(--jt-ink);display:block;margin-bottom:0.35rem;">
+                {item.label}
+              </a>
+              {item.children && (
+                <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
+                  {item.children.map((sub) => (
+                    <a
+                      href={sub.href}
+                      class="jt-badge"
+                      style="font-weight:600;color:var(--jt-ink-body);"
+                    >
+                      {sub.label}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <slot />
+    </main>
+
+    <footer class="jt-footer">
+      <div class="jt-container">
+        <div class="jt-footer-grid">
+          <div>
+            <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.6rem;">
+              <img src="/assets/logo-jichangtu.svg" alt={`${SITE_NAME} 徽标`} width="30" height="30" />
+              <strong style="font-size:1.05rem;color:var(--jt-ink);">{SITE_NAME} ({SITE_DOMAIN})</strong>
+            </div>
+            <p style="font-size:0.84rem;color:var(--jt-ink-muted);margin:0 0 0.75rem;">
+              独立原创跨境网络工程图站：严格锁定核心 20 家机场公开资料与 61 条官方套餐（环球梯固定 #1），以坐标图谱与原理图解呈现全栈代理配置与客观成本核算。
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
+              <span class="jt-badge jt-badge-emerald">1号 专线选型</span>
+              <span class="jt-badge jt-badge-violet">2号 客户端/AI</span>
+              <span class="jt-badge jt-badge-cerulean">3号 协议与DNS</span>
+              <span class="jt-badge jt-badge-ochre">4号 优惠/排障</span>
+            </div>
+          </div>
+
+          {FOOTER_GROUPS.map((grp) => (
+            <div>
+              <strong style="font-size:0.9rem;color:var(--jt-ink);">{grp.title}</strong>
+              <ul class="jt-footer-links">
+                {grp.links.map((lk) => (
+                  <li><a href={lk.href}>{lk.label}</a></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        <div style="padding-top:1rem;border-top:1px solid var(--jt-line-mid);display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.65rem;font-size:0.8rem;color:var(--jt-ink-muted);">
+          <span>© 2026–2027 机场图 ({SITE_DOMAIN}) · 资料核对基线：2026-12-10 · 全站不伪造测速跑分</span>
+          <span>站外推广链接经 /go/[brandId]/ 网关统一标注 rel="sponsored nofollow" · <a href="#main-content">返回顶部 ↑</a></span>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (function () {
+        var btn = document.getElementById('jtMobileMenuBtn');
+        var drawer = document.getElementById('jtMobileDrawer');
+        if (btn && drawer) {
+          btn.addEventListener('click', function () {
+            var open = drawer.classList.toggle('is-open');
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          });
+        }
+
+        document.addEventListener('click', function (e) {
+          var target = e.target && e.target.closest ? e.target.closest('.jt-copy-btn') : null;
+          if (!target) return;
+          var code = target.getAttribute('data-copy');
+          if (!code || !navigator.clipboard) return;
+          navigator.clipboard.writeText(code).then(function () {
+            var orig = target.textContent;
+            target.textContent = '已复制 ' + code;
+            setTimeout(function () { target.textContent = orig; }, 1600);
+          }).catch(function () {});
+        });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,92 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { buildBreadcrumbSchema } from '@/lib/seo';
+
+const schemas = [
+  buildBreadcrumbSchema([
+    { name: '首页', path: '/' },
+    { name: '全站搜索', path: '/search/' },
+  ]),
+];
+---
+<BaseLayout
+  seo={{
+    title: '全站离线索引检索｜搜索品牌、套餐、优惠码、教程与问答 - 机场图',
+    description: '实时检索机场图核心 20 家品牌档案、优惠码、250 篇全站原创文章与 604 条精选 FAQ。',
+    path: '/search/',
+    noindex: true,
+    schemas,
+  }}
+>
+  <section class="jt-stage" style="padding:1.75rem 0;">
+    <div class="jt-container">
+      <div class="jt-stage-top">
+        <span class="jt-kicker">INSTANT OFFLINE SEARCH</span>
+        <h1 class="jt-h1">全站即时搜索</h1>
+        <div style="max-width:580px;margin:0.85rem auto 0;">
+          <input
+            id="jtGlobalSearchInput"
+            type="search"
+            class="jt-input"
+            placeholder="输入关键词：环球梯、闪跃、AMM、Win11、Reality、DoQ、TLS Alert..."
+            aria-label="全站搜索"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="jt-section">
+    <div class="jt-container">
+      <div id="jtSearchStatus" style="font-size:0.86rem;color:var(--jt-ink-muted);margin-bottom:0.9rem;">
+        正在加载全站索引...
+      </div>
+      <div id="jtSearchResults" style="display:grid;gap:0.75rem;"></div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var input = document.getElementById('jtGlobalSearchInput');
+      var statusEl = document.getElementById('jtSearchStatus');
+      var listEl = document.getElementById('jtSearchResults');
+      var indexData = [];
+
+      function render(q) {
+        var kw = (q || '').trim().toLowerCase();
+        var matches = kw
+          ? indexData.filter(function (x) {
+              return (x.title + ' ' + x.desc + ' ' + x.type).toLowerCase().indexOf(kw) !== -1;
+            })
+          : indexData.slice(0, 24);
+        statusEl.textContent = kw ? '匹配结果：' + matches.length + ' 条' : '展示核心推荐索引（共载入 ' + indexData.length + ' 条记录）';
+        listEl.innerHTML = matches.slice(0, 50).map(function (item) {
+          return '<a href="' + item.url + '" class="jt-card" style="display:block;color:inherit;text-decoration:none;">' +
+            '<span class="jt-badge jt-badge-emerald" style="margin-bottom:0.35rem;">' + item.type + '</span>' +
+            '<h2 style="font-size:1.02rem;margin-bottom:0.25rem;">' + item.title + '</h2>' +
+            '<p style="margin:0;font-size:0.84rem;color:var(--jt-ink-muted);">' + item.desc + '</p>' +
+            '</a>';
+        }).join('');
+      }
+
+      fetch('/search-index.json')
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          indexData = data || [];
+          var params = new URLSearchParams(window.location.search);
+          var q = params.get('q') || '';
+          if (q && input) input.value = q;
+          render(q);
+        })
+        .catch(function () {
+          statusEl.textContent = '索引加载失败，请刷新重试。';
+        });
+
+      if (input) {
+        input.addEventListener('input', function () {
+          render(input.value);
+        });
+      }
+    })();
+  </script>
+</BaseLayout>

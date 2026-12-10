@@ -1,0 +1,72 @@
+---
+import TopicHubView from '@/components/TopicHubView.astro';
+
+export function getStaticPaths() {
+  const clusters = [
+    {
+      slug: 'windows',
+      title: 'Windows 11 代理工程指南｜netsh 跃点、Hyper-V 与 FlClash - 机场图',
+      description: 'Win11 24H2/25H2 虚拟网卡冲突排查、Hyper-V 保留端口检查、WSL2 Mirrored 互通与客户端选型。',
+      kicker: 'WINDOWS ENGINEERING · 系统代理、WinHTTP 与 TUN',
+      h1: 'Windows 进阶代理与虚拟网卡工程指南',
+      lead: '围绕 Win11 新版路由表、UWP 沙盒与 WSL2 镜像网络打造稳定不抢网的桌面端体验。',
+      clusterIds: ['C2'],
+      diagramIds: ['DIAG-05', 'DIAG-06'],
+    },
+    {
+      slug: 'macos',
+      title: 'macOS 系统工程代理指南｜pfctl、Sequoia 本地权限与 launchd - 机场图',
+      description: 'macOS pfctl 防火墙转发、Apple Silicon 选包、Sequoia 本地网络隐私授权与 Zsh 终端协同。',
+      kicker: 'MACOS ENGINEERING · pfctl、utun 与终端环境',
+      h1: 'macOS 系统代理与开发终端工程指南',
+      lead: '梳理 Apple Network Extension 边界与原生防火墙规则，确保桌面软件与 Homebrew/Xcode 顺畅协同。',
+      clusterIds: ['C2'],
+      diagramIds: ['DIAG-07'],
+    },
+    {
+      slug: 'linux',
+      title: 'Linux 透明代理与 cgroup v2 工程｜nftables、Podman 与 systemd - 机场图',
+      description: 'Linux 下基于 cgroup v2 与 nftables 的按进程透明代理、最小权限 cap_net_admin 与无头服务端部署。',
+      kicker: 'LINUX ENGINEERING · cgroup v2 + nftables',
+      h1: 'Linux 桌面与服务器透明代理工程指南',
+      lead: '告别粗暴全局接管引发的 SSH 失联风险，用现代内核策略实现精准安全的进程级出站控制。',
+      clusterIds: ['C2'],
+      diagramIds: ['DIAG-08'],
+    },
+    {
+      slug: 'mobile',
+      title: 'Android & iOS 移动端代理指南｜私人空间、50MB 红线与规则裁剪 - 机场图',
+      description: 'Android 15 私人空间独立 VPN 隧道、Shizuku 控流、iOS Shadowrocket 50MB 内存优化与海外 Apple ID 安全边界。',
+      kicker: 'MOBILE ENGINEERING · Android 15 & iOS 50MB 内存红线',
+      h1: 'Android 与 iOS 移动端防断连工程指南',
+      lead: '解决手机锁屏杀后台、5G 切网掉线以及 iPhone 扩展内存触顶崩溃痛点。',
+      clusterIds: ['C2'],
+      diagramIds: ['DIAG-09', 'DIAG-10'],
+    },
+    {
+      slug: 'openwrt',
+      title: 'OpenWrt 软路由与 HomeLab 拓扑｜双 WAN mwan3、PVE LXC 与 NAS 防冲突 - 机场图',
+      description: 'OpenWrt 24.10+ apk 依赖、双 WAN 策略路由、PVE LXC 40MB 轻量网关、VLAN 隔离与群晖/飞牛 DDNS 防劫持。',
+      kicker: 'OPENWRT & HOMELAB · 双 WAN、PVE LXC 与 VLAN 隔离',
+      h1: 'OpenWrt 软路由与家庭 HomeLab 组网拓扑指南',
+      lead: '用清晰的二三层拓扑图解理顺主路由、旁路由、虚拟化网关与 NAS 下载机之间的路由边界。',
+      clusterIds: ['C3'],
+      diagramIds: ['DIAG-11', 'DIAG-12', 'DIAG-13', 'DIAG-14'],
+    },
+  ];
+  return clusters.map((c) => ({ params: { cluster: c.slug }, props: { meta: c } }));
+}
+
+const { meta } = Astro.props;
+---
+<TopicHubView
+  title={meta.title}
+  description={meta.description}
+  path={`/clients/${meta.slug}/`}
+  kicker={meta.kicker}
+  h1={meta.h1}
+  lead={meta.lead}
+  clusterIds={meta.clusterIds}
+  diagramIds={meta.diagramIds}
+  parentTrail={[{ name: '首页', path: '/' }, { name: '客户端图解', path: '/clients/' }]}
+/>

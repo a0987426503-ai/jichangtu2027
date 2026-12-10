@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" fill="none">
+  <rect width="1200" height="630" fill="#F5F7FA"/>
+  <path d="M0 120H1200M0 240H1200M0 360H1200M0 480H1200" stroke="#E2E8F0" stroke-width="1"/>
+  <path d="M200 0V630M400 0V630M600 0V630M800 0V630M1000 0V630" stroke="#E2E8F0" stroke-width="1"/>
+  <path d="M90 150H1110" stroke="#059669" stroke-width="8" stroke-linecap="round"/>
+  <path d="M130 490H620L760 330H1110" stroke="#0284C7" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M130 220L320 410H980" stroke="#5B21B6" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="240" cy="150" r="14" fill="#FFFFFF" stroke="#059669" stroke-width="6"/>
+  <circle cx="690" cy="410" r="16" fill="#EA580C"/>
+  <text x="90" y="295" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="68" font-weight="800" fill="#111827">机场图 · jichangtu2027.top</text>
+  <text x="90" y="355" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="30" font-weight="600" fill="#334155">四线地铁拓扑图谱 · 核心20家机场坐标选型与全栈工程图站</text>
+</svg>

@@ -1,0 +1,41 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { buildBreadcrumbSchema } from '@/lib/seo';
+
+const schemas = [
+  buildBreadcrumbSchema([
+    { name: '首页', path: '/' },
+    { name: '关于机场图', path: '/about/' },
+  ]),
+];
+---
+<BaseLayout
+  seo={{
+    title: '关于机场图（jichangtu2027.top）｜四线地铁拓扑工程图站',
+    description: '了解机场图的定位：以可视化网络拓扑、交互坐标图谱与全平台工程实践为核心的跨境代理技术参考图站。',
+    path: '/about/',
+    schemas,
+  }}
+>
+  <section class="jt-stage" style="padding:1.75rem 0;">
+    <div class="jt-container">
+      <div class="jt-stage-top">
+        <span class="jt-kicker">ABOUT JICHANGTU2027.TOP</span>
+        <h1 class="jt-h1">关于机场图</h1>
+      </div>
+    </div>
+  </section>
+
+  <section class="jt-section">
+    <div class="jt-container" style="max-width:860px;">
+      <div class="jt-card">
+        <p style="margin-top:0;">
+          <strong>机场图（jichangtu2027.top）</strong> 是一座主打「交互选型坐标图谱 + 36 张原创网络原理 SVG 图集 + 全平台实战工程手册」的独立技术站点。
+        </p>
+        <p style="margin-bottom:0;">
+          我们围绕 20 家核心品牌公开套餐建档，拒绝千篇一律的“测速截图玄学”，坚持用清晰的二三层拓扑图、数据包流转图、真实单 GB 算价公式与可复现命令，帮助个人用户、Linux 工程师与研发团队搭建稳定合规的跨境网络环境。
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

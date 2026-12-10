@@ -1,0 +1,42 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DiagramSvg from '@/components/DiagramSvg.astro';
+import { buildBreadcrumbSchema } from '@/lib/seo';
+
+const diagIds = Array.from({ length: 36 }, (_, i) => `DIAG-${String(i + 1).padStart(2, '0')}`);
+
+const schemas = [
+  buildBreadcrumbSchema([
+    { name: '首页', path: '/' },
+    { name: '36 张原创 SVG 技术图库', path: '/diagrams/' },
+  ]),
+];
+---
+<BaseLayout
+  seo={{
+    title: '36 张原创 SVG 技术图库｜机场图谱、协议握手与排障决策树 - 机场图',
+    description: '集中展示机场图全站 36 张原创地铁拓扑风 SVG 技术图解，涵盖价格坐标、年付口径、Win11/Linux/OpenWrt、RouterOS 容器、ECH/JA4 指纹、Reality/Hy2 握手与六层排障树。',
+    path: '/diagrams/',
+    schemas,
+  }}
+>
+  <section class="jt-stage" style="padding:1.75rem 0;">
+    <div class="jt-container">
+      <div class="jt-stage-top">
+        <span class="jt-kicker">36 ORIGINAL SVG SCHEMATICS · 四线制图工程图集</span>
+        <h1 class="jt-h1">机场图全站 36 张原创技术原理图库（DIAG-01 至 DIAG-36）</h1>
+        <p class="jt-lead">
+          每一张示意图对应一类网络工程难点或成本算账模型，支持桌面全宽高清向量缩放阅读。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="jt-section">
+    <div class="jt-container">
+      {diagIds.map((id) => (
+        <DiagramSvg diagramId={id} />
+      ))}
+    </div>
+  </section>
+</BaseLayout>

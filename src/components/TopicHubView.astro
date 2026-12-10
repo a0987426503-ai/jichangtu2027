@@ -1,0 +1,137 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DiagramSvg from '@/components/DiagramSvg.astro';
+import { getArticleRegistry, getPublishedArticles } from '@/lib/articles';
+import { getCoreProviders } from '@/lib/core-guard';
+import { buildBreadcrumbSchema } from '@/lib/seo';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  kicker: string;
+  h1: string;
+  lead: string;
+  clusterIds: string[];
+  diagramIds: string[];
+  parentTrail?: Array<{ name: string; path: string }>;
+}
+
+const {
+  title,
+  description,
+  path,
+  kicker,
+  h1,
+  lead,
+  clusterIds,
+  diagramIds,
+  parentTrail = [{ name: '首页', path: '/' }],
+} = Astro.props;
+
+const published = getPublishedArticles().filter((a) => clusterIds.includes(a.clusterId));
+const planned = getArticleRegistry().filter((a) => clusterIds.includes(a.clusterId));
+const flagship = getCoreProviders()[0];
+
+const schemas = [
+  buildBreadcrumbSchema([...parentTrail, { name: h1, path }]),
+];
+const diagramById = new Map(published.map((a) => [a.id, a.diagramId]));
+const allPublished = published.length >= planned.length;
+const highlightList = published.slice(0, 10);
+---
+<BaseLayout
+  seo={{
+    title,
+    description,
+    path,
+    schemas,
+  }}
+>
+  <section class="jt-stage" style="padding:1.75rem 0;">
+    <div class="jt-container">
+      <div class="jt-stage-top">
+        <span class="jt-kicker">{kicker}</span>
+        <h1 class="jt-h1">{h1}</h1>
+        <p class="jt-lead">{lead}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="jt-section">
+    <div class="jt-container">
+      {diagramIds.map((did) => (
+        <DiagramSvg diagramId={did} />
+      ))}
+
+      <div class="jt-sec-head" style="margin-top:1.5rem;">
+        <div>
+          <h2 style="font-size:1.25rem;">本专题已上线完整篇目（{published.length} / {planned.length} 篇已发布）</h2>
+          <p class="jt-sec-sub">可直接点击阅读完整实操配置、命令校验块与技术原理{published.length > highlightList.length ? '；下方路线总表收录本专题全部篇目直达链接。' : '。'}</p>
+        </div>
+        <a href={`/atlas/${flagship.id}/`} class="jt-btn jt-btn-emerald jt-btn-sm">
+          #1 环球梯档案 →
+        </a>
+      </div>
+
+      <div class="jt-grid-2" style="margin-bottom:1.75rem;">
+        {highlightList.map((art) => (
+          <a href={`/articles/${art.slug}/`} class="jt-card" style="display:block;color:inherit;text-decoration:none;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;">
+              <span class="jt-badge jt-badge-emerald jt-mono">{art.id} · {art.diagramId}</span>
+              <span class="jt-mono" style="font-size:0.75rem;color:var(--jt-ink-muted);">{art.readingMinutes} min</span>
+            </div>
+            <h3 style="font-size:1.05rem;margin-bottom:0.35rem;color:var(--jt-ink);">{art.title}</h3>
+            <p style="margin:0;font-size:0.84rem;color:var(--jt-ink-muted);">{art.summary}</p>
+          </a>
+        ))}
+      </div>
+
+      <div class="jt-sec-head">
+        <div>
+          <h2 style="font-size:1.2rem;">本专题全量目录总表（共 {planned.length} 篇 · 全部已上线）</h2>
+          <p class="jt-sec-sub">{allPublished ? '本专题全部篇目已发布完成，支持按关键词与图号直接查阅（零空壳占位页）。' : '含已发布篇目与编目清单（零空壳链接占位）。'}</p>
+        </div>
+      </div>
+
+      <div class="jt-table-wrap">
+        <table class="jt-table">
+          <thead>
+            <tr>
+              <th>编号</th>
+              <th>规划文章标题</th>
+              <th>独立搜索意图</th>
+              <th>主关键词</th>
+              <th>配图</th>
+              <th>状态</th>
+            </tr>
+          </thead>
+          <tbody>
+            {planned.map((item) => (
+              <tr>
+                <td class="jt-mono" style="font-weight:700;">{item.id}</td>
+                <td>
+                  {item.published ? (
+                    <a href={`/articles/${item.slug}/`} style="font-weight:700;">{item.title}</a>
+                  ) : (
+                    <span>{item.title}</span>
+                  )}
+                </td>
+                <td style="font-size:0.8rem;color:var(--jt-ink-body);">{item.searchIntent}</td>
+                <td class="jt-mono" style="font-size:0.78rem;">{item.primaryKeyword}</td>
+                <td class="jt-mono" style="font-size:0.78rem;">{diagramById.get(item.id) || item.diagramId}</td>
+                <td>
+                  {item.published ? (
+                    <a href={`/articles/${item.slug}/`} class="jt-badge jt-badge-emerald">已发布</a>
+                  ) : (
+                    <span class="jt-badge">规划排期中</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

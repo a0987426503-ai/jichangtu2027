@@ -1,0 +1,356 @@
+---
+import {
+  computePlanCostMetrics,
+  getCoreProviders,
+  getPrimaryMonthlyPlan,
+  SHANYUE_BRAND_ID,
+} from '@/lib/core-guard';
+import { BRAND_INSIGHTS } from '@/lib/brand-insights';
+
+const providers = getCoreProviders();
+
+interface StationPoint {
+  id: string;
+  rank: number;
+  name: string;
+  minPrice: number;
+  costPerGb: number;
+  dataGb: number;
+  lineType: string;
+  protocols: string;
+  discountCode: string | null;
+  discountBenefit: string | null;
+  discountStatus: string;
+  discountStatusLabel: string;
+  plansSummary: string;
+  insightTag: string;
+  fitScenario: string;
+  color: string;
+  x: number;
+  y: number;
+  labelDx: number;
+  labelDy: number;
+  textAnchor: 'start' | 'middle' | 'end';
+  hasPromo: boolean;
+  isDedicatedAll: boolean;
+  hasOnetime: boolean;
+}
+
+const rawStations = providers.map((p) => {
+  const primary = getPrimaryMonthlyPlan(p.id)!;
+  const metrics = computePlanCostMetrics(primary);
+  const insight = BRAND_INSIGHTS[p.id];
+  const color =
+    p.id === 'huanqiuti'
+      ? '#059669'
+      : p.id === SHANYUE_BRAND_ID
+      ? '#0284C7'
+      : p.id === 'guangsuyun' || p.id === 'lingdongyun' || p.id === 'muguangjiasu' || p.id === 'kuaili'
+      ? '#EA580C'
+      : p.lineCategory === 'dedicated'
+      ? '#059669'
+      : '#5B21B6';
+
+  return {
+    id: p.id,
+    rank: p.rankReference,
+    name: p.name,
+    minPrice: p.minMonthlyPrice,
+    costPerGb: Number(metrics.costPerGb.toFixed(3)),
+    dataGb: primary.dataGb,
+    lineType: p.lineTypeRaw,
+    protocols: p.protocolsRaw,
+    discountCode: p.discountCode,
+    discountBenefit: p.discountBenefit,
+    discountStatus: p.discountVerificationStatus,
+    discountStatusLabel: p.discountStatusLabel,
+    plansSummary: p.plansSummary,
+    insightTag: insight?.transitTag ?? p.lineTypeRaw,
+    fitScenario: insight?.fitScenario ?? '',
+    color,
+    hasPromo: Boolean(p.discountCode),
+    isDedicatedAll: p.lineTypeRaw.includes('IPLC') || p.lineTypeRaw.includes('IEPL'),
+    hasOnetime: p.plansSummary.includes('一次性'),
+  };
+});
+
+// Deterministic directional offsets [dx, dy, labelDx, labelDy, textAnchor] for zero label overlap
+const OFFSET_MAP: Record<string, [number, number, number, number, 'start' | 'middle' | 'end']> = {
+  jilian: [0, 0, 0, -16, 'middle'],
+  kexin: [-24, 6, -14, 4, 'end'],
+  bianyuan: [-22, -10, -14, 4, 'end'],
+  sujie: [22, -10, 14, 4, 'start'],
+  kuaili: [0, 0, 0, 22, 'middle'],
+  guangsuyun: [-14, -10, -14, 4, 'end'],
+  guangnianti: [8, 14, -14, 10, 'end'],
+  huanqiuti: [0, -6, 0, -24, 'middle'],
+  dalaoyun: [14, -28, 14, 4, 'start'],
+  lingdongyun: [-18, -32, -14, 4, 'end'],
+  muguangjiasu: [10, 6, 0, 22, 'middle'],
+  yunjixiexian: [14, 24, 14, 4, 'start'],
+  shandianshu: [-14, -4, 0, -15, 'middle'],
+  shenxingjiasu: [10, -44, 0, -15, 'middle'],
+  liulianyuan: [-8, -10, -13, 4, 'end'],
+  yinxingren: [-6, 16, -14, 4, 'end'],
+  shanyue: [42, -2, 16, 4, 'start'],
+  feiv: [-4, 26, 14, 8, 'start'],
+  tiziyun: [18, -28, 14, -6, 'start'],
+  langwang: [0, 0, 0, -16, 'middle'],
+};
+
+const stations: StationPoint[] = rawStations.map((s) => {
+  const normX = (s.minPrice - 9) / (31 - 9);
+  const clampedCost = Math.min(0.51, Math.max(0.13, s.costPerGb));
+  const normY = (clampedCost - 0.13) / (0.51 - 0.13);
+  const [dx, dy, labelDx, labelDy, textAnchor] = OFFSET_MAP[s.id] ?? [0, 0, 0, -16, 'middle'];
+  return {
+    ...s,
+    x: Math.round(90 + normX * 970 + dx),
+    y: Math.round(328 - normY * 268 + dy),
+    labelDx,
+    labelDy,
+    textAnchor,
+  };
+});
+
+const defaultStation = stations[0];
+---
+<div class="jt-atlas-box" id="jtCoordAtlas">
+  <div class="jt-atlas-head">
+    <div>
+      <strong style="font-size:0.96rem;color:var(--jt-ink);">
+        2027 核心 20 家机场「月付门槛 × 单 GB 成本」交互坐标图谱（点击站点查看套餐详情）
+      </strong>
+      <div style="font-size:0.78rem;color:var(--jt-ink-muted);">
+        横轴：入门月付（¥9.9–¥30）｜纵轴：主力月付单 GB（¥0.147–¥0.500/GB，越靠左下门槛越低且单价越优）
+      </div>
+    </div>
+    <div class="jt-atlas-legend">
+      <span class="jt-legend-item"><span class="jt-nav-dot jt-dot-emerald"></span>1号 IEPL/IPLC 干线</span>
+      <span class="jt-legend-item"><span class="jt-nav-dot jt-dot-cerulean"></span>#11 闪跃 4 档官图锁定</span>
+      <span class="jt-legend-item"><span class="jt-nav-dot jt-dot-violet"></span>3号 BGP/多线干线</span>
+      <span class="jt-legend-item"><span class="jt-nav-dot jt-dot-ochre"></span>4号 优惠/口径提示线</span>
+    </div>
+  </div>
+
+  <!-- 桌面端全宽交互 SVG 坐标系 -->
+  <div class="jt-scatter-wrap">
+    <svg
+      viewBox="0 0 1160 390"
+      width="1160"
+      height="390"
+      class="jt-scatter-svg"
+      role="img"
+      aria-label="20 家核心机场月付价格与单 GB 成本分布坐标图"
+    >
+      <!-- 背景工程坐标网格 -->
+      {[100, 175, 250, 325].map((gy, i) => {
+        const labels = ['¥0.45/GB', '¥0.35/GB', '¥0.25/GB', '¥0.15/GB'];
+        return (
+          <g>
+            <line x1="72" y1={gy} x2="1115" y2={gy} stroke="#E2E8F0" stroke-dasharray="4 4"/>
+            <text x="64" y={gy + 4} text-anchor="end" font-family="JetBrains Mono, monospace" font-size="11" fill="#64748B">
+              {labels[i]}
+            </text>
+          </g>
+        );
+      })}
+      {[10, 15, 20, 25, 30].map((priceTick) => {
+        const tx = Math.round(90 + ((priceTick - 9) / (31 - 9)) * 970);
+        return (
+          <g>
+            <line x1={tx} y1="36" x2={tx} y2="345" stroke="#E2E8F0" stroke-dasharray="4 4"/>
+            <text x={tx} y="366" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#64748B">
+              ¥{priceTick}/月
+            </text>
+          </g>
+        );
+      })}
+
+      <!-- 坐标轴主干 -->
+      <line x1="72" y1="345" x2="1115" y2="345" stroke="#111827" stroke-width="1.5"/>
+      <line x1="72" y1="36" x2="72" y2="345" stroke="#111827" stroke-width="1.5"/>
+
+      <!-- 地铁引导连线：#1 环球梯 -> #11 闪跃 -> #8 光速云 -> #7 极连云 -->
+      <polyline
+        fill="none"
+        stroke="#CBD5E1"
+        stroke-width="2"
+        stroke-dasharray="6 4"
+        points={stations
+          .filter((s) => ['jilian', 'guangsuyun', 'huanqiuti', 'shanyue', 'langwang'].includes(s.id))
+          .sort((a, b) => a.minPrice - b.minPrice)
+          .map((s) => `${s.x},${s.y}`)
+          .join(' ')}
+      />
+
+      <!-- 20 家品牌站点气泡 -->
+      {stations.map((s) => {
+        const isSpecial = s.id === 'huanqiuti' || s.id === 'shanyue' || s.id === 'guangsuyun';
+        const r = s.id === 'huanqiuti' ? 13 : isSpecial ? 10.5 : 8.5;
+        return (
+          <g
+            class="jt-station-node"
+            data-station-id={s.id}
+            data-min-price={s.minPrice}
+            data-has-promo={s.hasPromo ? '1' : '0'}
+            data-dedicated={s.isDedicatedAll ? '1' : '0'}
+            data-onetime={s.hasOnetime ? '1' : '0'}
+            tabindex="0"
+            role="button"
+            aria-label={`#${s.rank} ${s.name}，月付 ¥${s.minPrice} 起，单 GB ¥${s.costPerGb.toFixed(3)}`}
+          >
+            {s.id === 'huanqiuti' && (
+              <circle cx={s.x} cy={s.y} r="19" fill="none" stroke="#059669" stroke-width="1.8" stroke-dasharray="3 3"/>
+            )}
+            <circle
+              class="jt-node-ring"
+              cx={s.x}
+              cy={s.y}
+              r={r}
+              fill="#FFFFFF"
+              stroke={s.color}
+              stroke-width={isSpecial ? '4' : '3'}
+            />
+            <text
+              x={s.x + s.labelDx}
+              y={s.y + s.labelDy}
+              text-anchor={s.textAnchor}
+              font-family="PingFang SC, Microsoft YaHei, sans-serif"
+              font-size={isSpecial ? '12' : '11'}
+              font-weight={isSpecial ? '800' : '700'}
+              fill="#111827"
+            >
+              #{s.rank} {s.name}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  </div>
+
+  <!-- 移动端横向价位滑轨（零溢出） -->
+  <div class="jt-mobile-rail" aria-label="20 家机场横向选型轨道">
+    {stations.map((s) => (
+      <button
+        type="button"
+        class={`jt-rail-chip ${s.id === defaultStation.id ? 'is-selected' : ''}`}
+        data-station-id={s.id}
+        data-min-price={s.minPrice}
+        data-has-promo={s.hasPromo ? '1' : '0'}
+        data-dedicated={s.isDedicatedAll ? '1' : '0'}
+        data-onetime={s.hasOnetime ? '1' : '0'}
+      >
+        <span class="jt-mono" style="font-size:0.74rem;color:var(--jt-ink-muted);">
+          #{String(s.rank).padStart(2, '0')} · {s.lineType}
+        </span>
+        <strong style="font-size:0.92rem;color:var(--jt-ink);margin:0.12rem 0;">{s.name}</strong>
+        <span class="jt-mono" style="font-size:0.78rem;color:var(--jt-emerald-deep);font-weight:700;">
+          ¥{s.minPrice}/月 · ¥{s.costPerGb.toFixed(3)}/GB
+        </span>
+      </button>
+    ))}
+  </div>
+
+  <!-- 图谱联动站点详情抽屉 -->
+  <div class="jt-inspector" id="jtAtlasInspector" aria-live="polite">
+    <div style="flex:1 1 420px;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.45rem;margin-bottom:0.35rem;">
+        <span id="jtInsRank" class="jt-badge jt-badge-emerald jt-mono">NO.01 · 固定首席</span>
+        <strong id="jtInsName" style="font-size:1.12rem;color:var(--jt-ink);">{defaultStation.name}</strong>
+        <span id="jtInsMeta" class="jt-mono" style="font-size:0.8rem;color:var(--jt-ink-muted);">
+          {defaultStation.lineType} · {defaultStation.protocols} · ¥{defaultStation.minPrice}/月起 (¥{defaultStation.costPerGb.toFixed(3)}/GB)
+        </span>
+      </div>
+      <div id="jtInsSummary" style="font-size:0.86rem;color:var(--jt-ink-body);">
+        {defaultStation.plansSummary} — {defaultStation.fitScenario}
+      </div>
+      <div id="jtInsCoupon" style="margin-top:0.35rem;font-size:0.8rem;color:var(--jt-ink-muted);">
+        优惠码：<code class="jt-mono" style="font-weight:800;">{defaultStation.discountCode}</code>（{defaultStation.discountStatusLabel}）
+      </div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
+      <a id="jtInsDetail" href={`/atlas/${defaultStation.id}/`} class="jt-btn jt-btn-outline jt-btn-sm">
+        查看完整档案与套餐 →
+      </a>
+      <a
+        id="jtInsGo"
+        href={`/go/${defaultStation.id}/`}
+        rel="sponsored nofollow noopener noreferrer"
+        target="_blank"
+        class="jt-btn jt-btn-emerald jt-btn-sm"
+      >
+        前往推广通道 ↗
+      </a>
+    </div>
+  </div>
+</div>
+
+<script is:inline define:vars={{ stationsData: stations }}>
+  (function () {
+    var nodes = document.querySelectorAll('.jt-station-node, .jt-rail-chip');
+    var rankEl = document.getElementById('jtInsRank');
+    var nameEl = document.getElementById('jtInsName');
+    var metaEl = document.getElementById('jtInsMeta');
+    var sumEl = document.getElementById('jtInsSummary');
+    var cpnEl = document.getElementById('jtInsCoupon');
+    var detailEl = document.getElementById('jtInsDetail');
+    var goEl = document.getElementById('jtInsGo');
+
+    function selectStation(id) {
+      var st = stationsData.find(function (x) { return x.id === id; });
+      if (!st) return;
+
+      document.querySelectorAll('.jt-rail-chip').forEach(function (el) {
+        el.classList.toggle('is-selected', el.getAttribute('data-station-id') === id);
+      });
+
+      if (rankEl) rankEl.textContent = 'NO.' + String(st.rank).padStart(2, '0') + ' · ' + st.insightTag;
+      if (nameEl) nameEl.textContent = st.name;
+      if (metaEl) metaEl.textContent = st.lineType + ' · ' + st.protocols + ' · ¥' + st.minPrice + '/月起 (¥' + st.costPerGb.toFixed(3) + '/GB)';
+      if (sumEl) sumEl.textContent = st.plansSummary + ' — ' + st.fitScenario;
+      if (cpnEl) {
+        if (st.discountCode) {
+          cpnEl.textContent = '优惠码：' + st.discountCode + (st.discountBenefit ? '（' + st.discountBenefit + '）' : '') + ' · ' + st.discountStatusLabel;
+        } else {
+          cpnEl.textContent = '优惠码：无官方优惠码 · 公开定价直购';
+        }
+      }
+      if (detailEl) detailEl.setAttribute('href', '/atlas/' + st.id + '/');
+      if (goEl) goEl.setAttribute('href', '/go/' + st.id + '/');
+    }
+
+    nodes.forEach(function (node) {
+      node.addEventListener('click', function () {
+        selectStation(node.getAttribute('data-station-id'));
+      });
+      node.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectStation(node.getAttribute('data-station-id'));
+        }
+      });
+    });
+
+    // Expose filter hook for homepage pills
+    window.__jtApplyAtlasFilter = function (mode) {
+      document.querySelectorAll('.jt-station-node, .jt-rail-chip').forEach(function (el) {
+        var id = el.getAttribute('data-station-id');
+        var minPrice = Number(el.getAttribute('data-min-price') || '99');
+        var hasPromo = el.getAttribute('data-has-promo') === '1';
+        var onetime = el.getAttribute('data-onetime') === '1';
+        var dedicated = el.getAttribute('data-dedicated') === '1';
+        var match = true;
+        if (mode === 'budget') match = minPrice <= 20;
+        else if (mode === 'promo') match = hasPromo;
+        else if (mode === 'shanyue') match = id === 'shanyue';
+        else if (mode === 'onetime') match = onetime;
+        else if (mode === 'dedicated') match = dedicated;
+        el.classList.toggle('is-dimmed', !match);
+        if (el.classList.contains('jt-rail-chip')) {
+          el.style.display = match ? 'flex' : 'none';
+        }
+      });
+    };
+  })();
+</script>

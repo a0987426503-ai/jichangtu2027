@@ -1,0 +1,115 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getAllFaqs, getFaqClusters } from '@/lib/faqs';
+import { buildBreadcrumbSchema, buildFaqSchema } from '@/lib/seo';
+
+const faqs = getAllFaqs();
+const clusters = getFaqClusters();
+
+const schemas: Record<string, unknown>[] = [
+  buildBreadcrumbSchema([
+    { name: '首页', path: '/' },
+    { name: '550+ FAQ 知识库', path: '/faq/' },
+  ]),
+];
+const faqSchema = buildFaqSchema(faqs.slice(0, 12).map((f) => ({ q: f.question, a: f.answer })));
+if (faqSchema) schemas.push(faqSchema);
+---
+<BaseLayout
+  seo={{
+    title: `常见问题知识库 (${faqs.length} 条)｜选型、优惠、系统与排障问答 - 机场图`,
+    description: `机场图完整结构化 FAQ 库（共 ${faqs.length} 条独立问答），支持按主题聚类与关键词瞬时检索，覆盖 20 家核心品牌、AMM 核销边界与全平台代理排障。`,
+    path: '/faq/',
+    schemas,
+  }}
+>
+  <section class="jt-stage" style="padding:1.75rem 0;">
+    <div class="jt-container">
+      <div class="jt-stage-top">
+        <span class="jt-kicker">STRUCTURED FAQ BANK · {faqs.length} 条原创新编问答</span>
+        <h1 class="jt-h1">全站高频问题与工程排障知识库（{faqs.length} 问）</h1>
+        <div style="max-width:560px;margin:0.85rem auto 0;">
+          <input
+            id="jtFaqSearch"
+            type="search"
+            class="jt-input"
+            placeholder="输入关键词实时筛选（例如：环球梯、AMM、闪跃、整年总量、Win11、DoQ、TLS Alert）..."
+            aria-label="检索 FAQ 知识库"
+          />
+        </div>
+        <div class="jt-filter-pills" id="jtFaqClusters" style="margin-top:0.85rem;">
+          <button type="button" class="jt-pill is-active" data-cluster="all">全部 ({faqs.length})</button>
+          {clusters.map((cl) => (
+            <button type="button" class="jt-pill" data-cluster={cl.id}>
+              {cl.name} ({cl.count})
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="jt-section">
+    <div class="jt-container">
+      <div id="jtFaqCount" style="font-size:0.85rem;color:var(--jt-ink-muted);margin-bottom:0.85rem;">
+        当前显示 {faqs.length} 条问答
+      </div>
+      <div id="jtFaqList">
+        {faqs.map((f) => (
+          <details
+            class="jt-faq-item"
+            data-cluster={f.clusterId}
+            data-text={`${f.question} ${f.answer}`.toLowerCase()}
+          >
+            <summary>
+              <span>
+                <span class="jt-badge jt-mono" style="margin-right:0.45rem;">{f.id}</span>
+                {f.question}
+              </span>
+              <span class="jt-mono" style="font-size:0.74rem;color:var(--jt-ink-muted);">展开</span>
+            </summary>
+            <div class="jt-faq-body">
+              {f.answer} <a href={f.relatedPath}>进入相关专题 →</a>
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var input = document.getElementById('jtFaqSearch');
+      var btns = document.querySelectorAll('#jtFaqClusters [data-cluster]');
+      var items = document.querySelectorAll('#jtFaqList .jt-faq-item');
+      var countEl = document.getElementById('jtFaqCount');
+      var activeCluster = 'all';
+
+      function applyFilter() {
+        var kw = (input.value || '').trim().toLowerCase();
+        var visible = 0;
+        items.forEach(function (el) {
+          var cl = el.getAttribute('data-cluster');
+          var txt = el.getAttribute('data-text') || '';
+          var matchCluster = activeCluster === 'all' || cl === activeCluster;
+          var matchKw = !kw || txt.indexOf(kw) !== -1;
+          var show = matchCluster && matchKw;
+          el.style.display = show ? '' : 'none';
+          if (show) visible++;
+        });
+        if (countEl) countEl.textContent = '当前匹配显示 ' + visible + ' 条问答';
+      }
+
+      btns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          btns.forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          activeCluster = btn.getAttribute('data-cluster') || 'all';
+          applyFilter();
+        });
+      });
+
+      if (input) input.addEventListener('input', applyFilter);
+    })();
+  </script>
+</BaseLayout>

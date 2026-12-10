@@ -1,0 +1,543 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CoordinateAtlas from '@/components/CoordinateAtlas.astro';
+import CouponBadge from '@/components/CouponBadge.astro';
+import DiagramSvg from '@/components/DiagramSvg.astro';
+import {
+  computePlanCostMetrics,
+  formatPeriodBadge,
+  getCoreProviders,
+  getPlansByBrand,
+  getPrimaryMonthlyPlan,
+  SHANYUE_BRAND_ID,
+} from '@/lib/core-guard';
+import { BRAND_INSIGHTS } from '@/lib/brand-insights';
+import { getArticleRegistry, getPublishedArticles } from '@/lib/articles';
+import { getAllFaqs } from '@/lib/faqs';
+import { SITE_DOMAIN, SITE_NAME } from '@/lib/nav';
+import { buildBreadcrumbSchema, buildFaqSchema } from '@/lib/seo';
+
+const providers = getCoreProviders();
+const shanyue = providers.find((p) => p.id === SHANYUE_BRAND_ID);
+const shanyuePlans = shanyue ? getPlansByBrand(shanyue.id) : [];
+
+const registryCount = getArticleRegistry().length;
+const publishedArticles = getPublishedArticles();
+const allFaqs = getAllFaqs();
+const homeFaqs = allFaqs.filter((f) => f.clusterId === 'FAQ-02').slice(0, 6);
+
+const metroTracks = [
+  {
+    id: 'L1',
+    name: '1 号干线 · 专线选型与资费精算轨',
+    colorClass: '',
+    badgeClass: 'jt-badge-emerald',
+    hubHref: '/pricing-analysis/',
+    stops: [
+      { code: 'ST-01', label: '核心 20 家四象限坐标解读', href: '/articles/core-20-price-per-gb-quadrant-guide/' },
+      { code: 'ST-02', label: '环球梯 (#1) vs 闪跃 (#11)', href: '/articles/huanqiuti-no1-vs-shanyue-11-comparison/' },
+      { code: 'ST-03', label: '光速云优惠码 AMM 核销边界', href: '/articles/guangsuyun-amm-coupon-boundary-calc/' },
+      { code: 'ST-04', label: '灵动云/暮光 整年总量陷阱', href: '/articles/lingdongyun-vs-muguangjiasu-annual-total-alert/' },
+      { code: 'ST-05', label: '6 款不限时流量包保活曲线', href: '/articles/six-onetime-lifetime-quota-curve/' },
+    ],
+  },
+  {
+    id: 'L2',
+    name: '2 号干线 · 全平台客户端与软路由轨',
+    colorClass: 'is-violet',
+    badgeClass: 'jt-badge-violet',
+    hubHref: '/clients/',
+    stops: [
+      { code: 'ST-06', label: 'Win11 24H2 netsh 跃点修复', href: '/articles/win11-24h2-netsh-interface-metric-tun/' },
+      { code: 'ST-07', label: 'macOS pfctl 与 utun 协同', href: '/articles/macos-pfctl-transparent-proxy-rules/' },
+      { code: 'ST-08', label: 'Linux cgroup v2 透明代理', href: '/articles/linux-cgroup-v2-nftables-process-proxy/' },
+      { code: 'ST-09', label: 'iOS 50MB 内存红线规则裁剪', href: '/articles/ios-shadowrocket-rule-trim-50mb/' },
+      { code: 'ST-10', label: 'PVE LXC sing-box 轻量网关', href: '/articles/pve-lxc-sing-box-lightweight-gateway/' },
+    ],
+  },
+  {
+    id: 'L3',
+    name: '3 号干线 · 代理内核、协议与 AI 工程轨',
+    colorClass: 'is-cerulean',
+    badgeClass: 'jt-badge-cerulean',
+    hubHref: '/protocols/',
+    stops: [
+      { code: 'ST-11', label: 'Mihomo 数据包生命周期图解', href: '/articles/mihomo-packet-lifecycle-diagram-deep/' },
+      { code: 'ST-12', label: 'sing-box 1.12 endpoints 架构', href: '/articles/sing-box-1-12-endpoints-architecture/' },
+      { code: 'ST-13', label: 'VLESS Reality 抓包握手溯源', href: '/articles/vless-reality-handshake-wireshark-trace/' },
+      { code: 'ST-14', label: 'Hysteria 2 Brutal vs BBR 曲线', href: '/articles/hysteria2-brutal-vs-bbr-packet-loss-curve/' },
+      { code: 'ST-15', label: 'Antigravity IDE 全链路代理', href: '/articles/antigravity-ide-network-proxy-setup/' },
+    ],
+  },
+  {
+    id: 'L4',
+    name: '4 号干线 · DNS 诊断、报错树与图库轨',
+    colorClass: 'is-ochre',
+    badgeClass: 'jt-badge-ochre',
+    hubHref: '/troubleshoot/',
+    stops: [
+      { code: 'ST-16', label: 'kdig 实测 DoQ / DoH 解析延迟', href: '/articles/kdig-dig-trace-doh-doq-latency-test/' },
+      { code: 'ST-17', label: 'mtr --tcp 443 识别假丢包', href: '/articles/mtr-tcp-443-vs-icmp-false-loss/' },
+      { code: 'ST-18', label: 'TLS Alert 40/42/48 握手排障', href: '/articles/tls-alert-40-42-48-handshake-tree/' },
+      { code: 'ST-19', label: '连不上六层故障排查决策树', href: '/articles/six-layer-troubleshooting-decision-tree/' },
+      { code: 'ST-20', label: '浏览全部 36 张 SVG 原创图库', href: '/diagrams/' },
+    ],
+  },
+];
+
+const schemas: Record<string, unknown>[] = [
+  {
+    '@type': 'CollectionPage',
+    name: `${SITE_NAME}：四线地铁拓扑图谱、核心 20 家机场坐标选型与工程图站`,
+    description: '独立原创跨境网络工程图站，锁定核心 20 家品牌与 61 条官方套餐（环球梯固定 #1），提供交互坐标选型、单 GB 算价器及 36 张原创网络原理 SVG 图解。',
+  },
+  buildBreadcrumbSchema([{ name: '首页', path: '/' }]),
+  {
+    '@type': 'ItemList',
+    name: '机场图核心 20 家机场锁定序列',
+    numberOfItems: providers.length,
+    itemListElement: providers.map((p) => ({
+      '@type': 'ListItem',
+      position: p.rankReference,
+      name: p.name,
+      url: `https://${SITE_DOMAIN}/atlas/${p.id}/`,
+    })),
+  },
+  {
+    '@type': 'Dataset',
+    name: '机场图核心 20 家机场与 61 条官方套餐公开参数数据集',
+    description: '严格收录 20 家核心品牌公开套餐价格、每月重置/整年总量/不限时口径及优惠码核对边界。',
+    dateModified: '2026-12-10',
+  },
+];
+const faqSchema = buildFaqSchema(homeFaqs.map((f) => ({ q: f.question, a: f.answer })));
+if (faqSchema) schemas.push(faqSchema);
+---
+<BaseLayout
+  seo={{
+    title: '机场图（jichangtu2027.top）｜20家核心机场坐标图谱、单GB精算与全栈代理图解',
+    description: '机场图（jichangtu2027.top）以四线地铁拓扑图谱呈现核心20家专线机场坐标选型（环球梯固定#1、闪跃4档1倍倍率）、单GB精算器、36张原创网络原理图与全平台工程指南。',
+    path: '/',
+    schemas,
+  }}
+>
+  <!-- Zone 1：全宽单栏交互坐标图谱舞台（彻底独立设计，零双栏首屏/零统计数字卡/零四宫格） -->
+  <section class="jt-stage">
+    <div class="jt-container">
+      <div class="jt-stage-top">
+        <span class="jt-kicker">TRANSIT TOPOLOGY ATLAS · 核心 20 家锁定序列 · 2027 独立原创图站</span>
+        <h1 class="jt-h1">机场图：用一张交互坐标图看懂 20 家核心机场与跨境代理工程</h1>
+        <p class="jt-lead">
+          严格锁定自有 20 家核心品牌（#1 环球梯，#11 闪跃 4 档 1× 倍率官图方案，#8 光速云优惠码 <code class="jt-mono">AMM</code>），配合单 GB 精算模型与 36 张原创 SVG 拓扑原理图，杜绝虚假测速跑分。
+        </p>
+
+        <div class="jt-filter-pills" id="jtStageFilters" role="group" aria-label="图谱与名录快速筛选">
+          <button type="button" class="jt-pill is-active" data-filter="all">全部 20 家（1–20 锁定）</button>
+          <button type="button" class="jt-pill" data-filter="budget">月付门槛 ≤ ¥20</button>
+          <button type="button" class="jt-pill" data-filter="dedicated">IPLC / IEPL 专线</button>
+          <button type="button" class="jt-pill" data-filter="promo">收录有优惠码</button>
+          <button type="button" class="jt-pill" data-filter="shanyue">闪跃 4 档官图锁定</button>
+          <button type="button" class="jt-pill" data-filter="onetime">含一次性不限时包</button>
+        </div>
+      </div>
+
+      <CoordinateAtlas />
+    </div>
+  </section>
+
+  <!-- Zone 2：可折叠手风琴紧凑名录（展开看 61 条官方套餐，避免一屏纯大表格堆砌） -->
+  <section class="jt-section">
+    <div class="jt-container">
+      <div class="jt-sec-head">
+        <div>
+          <span class="jt-badge jt-badge-emerald jt-mono">LOCKED CORE 20 · 1–20 排名严格锁定</span>
+          <h2 style="margin-top:0.4rem;">核心 20 家机场手风琴名录与全周期套餐面板</h2>
+          <p class="jt-sec-sub">点击任意品牌行即可展开全部月付 / 年付 / 一次性套餐、折合单 GB 成本与优惠码证据边界。</p>
+        </div>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+          <a href="/coupons/" class="jt-btn jt-btn-outline jt-btn-sm">优惠专区（含 AMM 核销规则）</a>
+          <a href="/compare/" class="jt-btn jt-btn-outline jt-btn-sm">多品牌矩阵对比</a>
+          <a href="/atlas/" class="jt-btn jt-btn-ink jt-btn-sm">完整筛选页 →</a>
+        </div>
+      </div>
+
+      <div class="jt-accordion-list" id="jtBrandAccordion">
+        {providers.map((p) => {
+          const primary = getPrimaryMonthlyPlan(p.id)!;
+          const metrics = computePlanCostMetrics(primary);
+          const brandPlans = getPlansByBrand(p.id);
+          const insight = BRAND_INSIGHTS[p.id];
+          const isRank1 = p.rankReference === 1;
+          const isShanyue = p.id === SHANYUE_BRAND_ID;
+          const isAmm = p.id === 'guangsuyun';
+          return (
+            <details
+              class={`jt-acc-item ${isRank1 ? 'is-rank1' : isShanyue ? 'is-shanyue' : isAmm ? 'is-amm' : ''}`}
+              open={isRank1}
+              data-brand-id={p.id}
+              data-min-price={p.minMonthlyPrice}
+              data-has-promo={p.discountCode ? '1' : '0'}
+              data-dedicated={p.lineTypeRaw.includes('IPLC') || p.lineTypeRaw.includes('IEPL') ? '1' : '0'}
+              data-onetime={p.plansSummary.includes('一次性') ? '1' : '0'}
+            >
+              <summary class="jt-acc-summary">
+                <span class={`jt-rank-pill ${isRank1 ? 'is-top1' : ''}`}>
+                  {String(p.rankReference).padStart(2, '0')}
+                </span>
+
+                <div>
+                  <strong style="font-size:1rem;color:var(--jt-ink);">{p.name}</strong>
+                  <div style="font-size:0.75rem;color:var(--jt-ink-muted);">
+                    {insight?.transitTag}
+                  </div>
+                </div>
+
+                <div class="jt-acc-col-hide-md">
+                  <span class="jt-mono" style="font-weight:800;color:var(--jt-ink);">起步 ¥{primary.price}</span>
+                  <span style="font-size:0.78rem;color:var(--jt-ink-muted);"> · 配额 {primary.dataGb}GB</span>
+                  <div class="jt-mono" style="font-size:0.74rem;color:var(--jt-emerald-deep);">
+                    单位成本 ¥{metrics.costPerGb.toFixed(3)}/GB
+                  </div>
+                </div>
+
+                <div class="jt-acc-col-hide-md">
+                  <div style="font-size:0.84rem;font-weight:700;color:var(--jt-ink);">{p.lineTypeRaw} 架构</div>
+                  <div class="jt-mono" style="font-size:0.74rem;color:var(--jt-ink-muted);">协议：{p.protocols.join('/')} · {p.launchedYear}</div>
+                </div>
+
+                <div class="jt-acc-col-hide-md">
+                  <CouponBadge provider={p} mode="compact" />
+                </div>
+
+                <div style="display:flex;justify-content:flex-end;gap:0.4rem;">
+                  <a href={`/atlas/${p.id}/`} class="jt-btn jt-btn-outline jt-btn-sm">档案</a>
+                  <a
+                    href={`/go/${p.id}/`}
+                    rel="sponsored nofollow noopener noreferrer"
+                    target="_blank"
+                    class="jt-btn jt-btn-emerald jt-btn-sm"
+                  >
+                    直达 ↗
+                  </a>
+                </div>
+              </summary>
+
+              <div class="jt-acc-body">
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.65rem;align-items:center;">
+                  <div style="font-size:0.86rem;color:var(--jt-ink-body);max-width:860px;">
+                    <strong>站点定位：</strong>{insight?.fitScenario} — {insight?.pricingObservation}
+                  </div>
+                  <span class="jt-mono" style="font-size:0.75rem;color:var(--jt-ink-muted);">
+                    展开查看 {brandPlans.length} 款全部官方套餐
+                  </span>
+                </div>
+
+                <div class="jt-plan-row-grid">
+                  {brandPlans.map((pl) => {
+                    const pm = computePlanCostMetrics(pl);
+                    return (
+                      <div class="jt-plan-cell">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;">
+                          <strong style="font-size:0.9rem;color:var(--jt-ink);">{pl.name}</strong>
+                          <span class={`jt-badge ${pm.isAnnualTotalTrap ? 'jt-badge-ochre' : 'jt-badge-emerald'}`}>
+                            {formatPeriodBadge(pl)}
+                          </span>
+                        </div>
+                        <div class="jt-mono" style="margin:0.35rem 0;font-size:1.05rem;font-weight:800;color:var(--jt-ink);">
+                          ¥{pl.price}
+                          <span style="font-size:0.78rem;color:var(--jt-ink-muted);font-weight:600;">
+                            {' '}· {pl.dataGb}GB{pl.period === 'one_time' ? ' 总量' : pl.dataPeriod === 'annual_total' ? ' 全年' : '/月'}
+                          </span>
+                        </div>
+                        <div class="jt-mono" style="font-size:0.78rem;color:var(--jt-emerald-deep);font-weight:700;">
+                          折算 ¥{pm.costPerGb.toFixed(3)}/GB
+                          {pm.isRangeLowerBound && '（按30GB下限核算）'}
+                        </div>
+                        {pl.note && (
+                          <div style="font-size:0.75rem;color:var(--jt-ink-muted);margin-top:0.3rem;">
+                            {pl.note}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div style="margin-top:0.75rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;">
+                  <CouponBadge provider={p} mode="compact" />
+                  <a href={`/atlas/${p.id}/`} style="font-size:0.82rem;font-weight:700;">
+                    查看 {p.name} 完整优惠说明与匹配教程 →
+                  </a>
+                </div>
+              </div>
+            </details>
+          );
+        })}
+      </div>
+
+      <!-- 闪跃 #11 官方4款截图方案专项核对带 -->
+      {shanyue && (
+        <div class="jt-card" style="margin-top:1.25rem;border-left:5px solid var(--jt-cerulean);background:var(--jt-cerulean-soft);">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.65rem;margin-bottom:0.75rem;">
+            <div>
+              <span class="jt-badge jt-badge-cerulean jt-mono">第 11 名专档 · 官方套餐截图核定</span>
+              <h3 style="margin-top:0.35rem;font-size:1.06rem;">闪跃（全 IPLC · 全节点 1× 倍率 · 晚高峰不限速）</h3>
+            </div>
+            <div style="display:flex;gap:0.45rem;">
+              <a href="/atlas/shanyue/" class="jt-btn jt-btn-outline jt-btn-sm">查看闪跃档案</a>
+              <a href="/go/shanyue/" rel="sponsored nofollow noopener noreferrer" target="_blank" class="jt-btn jt-btn-cerulean jt-btn-sm">
+                前往闪跃最新通道 ↗
+              </a>
+            </div>
+          </div>
+          <div class="jt-plan-row-grid" style="margin-top:0;">
+            {shanyuePlans.map((sp) => {
+              const sm = computePlanCostMetrics(sp);
+              return (
+                <div class="jt-plan-cell">
+                  <strong style="font-size:0.9rem;">{sp.name}</strong>
+                  <div class="jt-mono" style="font-size:1.05rem;font-weight:800;color:var(--jt-cerulean-deep);margin:0.2rem 0;">
+                    定价 ¥{sp.price}（{sp.period === 'year' ? '年付周期' : '月付周期'}）
+                  </div>
+                  <div class="jt-mono" style="font-size:0.8rem;font-weight:700;">
+                    月重置 {sp.dataGb}GB · 合 ¥{sm.costPerGb.toFixed(3)}/GB
+                  </div>
+                  <div style="font-size:0.75rem;color:var(--jt-ink-muted);margin-top:0.25rem;">
+                    官方资料：1× 倍率不限速，{sp.period === 'month' ? '原生 IP 适配主流流媒体与 AI' : '适合全年稳定长持'}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <!-- Zone 3：四条彩色水平地铁线路文章目录（完全摒弃宫格卡片） -->
+  <section class="jt-section jt-section-alt">
+    <div class="jt-container">
+      <div class="jt-sec-head">
+        <div>
+          <span class="jt-badge jt-badge-violet jt-mono">METRO LINE DIRECTORY · 4 条主题轨道 · {registryCount} 篇路线图</span>
+          <h2 style="margin-top:0.4rem;">四线地铁工程知识目录（全站点式横向导览）</h2>
+          <p class="jt-sec-sub">已发布 {publishedArticles.length} 篇深度支柱长文（零空壳链接），涵盖 2027 新版系统、软路由拓扑、协议抓包与报错树。</p>
+        </div>
+        <a href="/articles/" class="jt-btn jt-btn-ink jt-btn-sm">查看全部 250 篇规划目录 →</a>
+      </div>
+
+      <div class="jt-tracks-stack">
+        {metroTracks.map((tr) => (
+          <div class="jt-metro-track">
+            <div class="jt-track-head">
+              <div style="display:flex;align-items:center;gap:0.5rem;">
+                <span class={`jt-badge jt-mono ${tr.badgeClass}`}>{tr.id}</span>
+                <strong style="font-size:1.02rem;color:var(--jt-ink);">{tr.name}</strong>
+              </div>
+              <a href={tr.hubHref} style="font-size:0.84rem;font-weight:700;">进入专题总枢纽 →</a>
+            </div>
+            <div class={`jt-track-rail ${tr.colorClass}`}>
+              {tr.stops.map((st) => (
+                <a href={st.href} class="jt-station-stop">
+                  <div class="jt-mono" style="font-size:0.72rem;color:var(--jt-ink-muted);">{st.code}</div>
+                  <div style="font-size:0.87rem;font-weight:700;margin-top:0.15rem;">{st.label}</div>
+                </a>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Zone 4：交互单 GB 算价实验台 + 四组核心原理图切换舞台 -->
+  <section class="jt-section">
+    <div class="jt-container">
+      <div class="jt-sec-head">
+        <div>
+          <span class="jt-badge jt-badge-ochre jt-mono">INTERACTIVE LAB & SCHEMATICS</span>
+          <h2 style="margin-top:0.4rem;">单 GB 精算实验台与原创 SVG 原理图舞台</h2>
+        </div>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+          <a href="/calculator/" class="jt-btn jt-btn-outline jt-btn-sm">打开完整 61 套餐算价器 →</a>
+          <a href="/diagrams/" class="jt-btn jt-btn-cerulean jt-btn-sm">浏览全部 36 张 SVG 图谱 →</a>
+        </div>
+      </div>
+
+      <div class="jt-split-lab">
+        <div class="jt-card">
+          <h3 style="font-size:1.05rem;margin-bottom:0.85rem;">实时核算单 GB 真实成本与整年总量警示</h3>
+          <div class="jt-grid-2" style="gap:0.75rem;margin-bottom:0.85rem;">
+            <div>
+              <label for="jtCalcPrice" style="font-size:0.8rem;font-weight:700;display:block;margin-bottom:0.25rem;">套餐金额 (CNY)</label>
+              <input id="jtCalcPrice" type="number" class="jt-input" value="19" min="1" step="0.1" />
+            </div>
+            <div>
+              <label for="jtCalcData" style="font-size:0.8rem;font-weight:700;display:block;margin-bottom:0.25rem;">标称流量 (GB)</label>
+              <input id="jtCalcData" type="number" class="jt-input" value="120" min="1" />
+            </div>
+            <div>
+              <label for="jtCalcPeriod" style="font-size:0.8rem;font-weight:700;display:block;margin-bottom:0.25rem;">计费周期与重置语义</label>
+              <select id="jtCalcPeriod" class="jt-select">
+                <option value="month">月付（每月重置）</option>
+                <option value="year_monthly">年付（每月重置 ×12）</option>
+                <option value="year_total">年付（整年总量，非每月重置）</option>
+                <option value="onetime">一次性（不限时流量包）</option>
+              </select>
+            </div>
+            <div>
+              <label for="jtCalcMult" style="font-size:0.8rem;font-weight:700;display:block;margin-bottom:0.25rem;">节点倍率系数</label>
+              <select id="jtCalcMult" class="jt-select">
+                <option value="1">1× 标准倍率（如闪跃）</option>
+                <option value="1.5">1.5× 中倍节点</option>
+                <option value="2">2× 高倍节点</option>
+                <option value="0.5">0.5× 省流节点</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="background:var(--jt-grid-bg);border:1px solid var(--jt-line-mid);border-radius:6px;padding:0.85rem;display:grid;grid-template-columns:repeat(3,1fr);gap:0.5rem;">
+            <div>
+              <div style="font-size:0.74rem;color:var(--jt-ink-muted);">月均支出</div>
+              <div id="jtOutMonth" class="jt-mono" style="font-size:clamp(0.92rem,2.6vw,1.08rem);font-weight:800;color:var(--jt-ink);white-space:nowrap;">¥19.00</div>
+            </div>
+            <div>
+              <div style="font-size:0.74rem;color:var(--jt-ink-muted);">实际有效可用</div>
+              <div id="jtOutEff" class="jt-mono" style="font-size:clamp(0.92rem,2.6vw,1.08rem);font-weight:800;color:var(--jt-emerald-deep);white-space:nowrap;">120.0 GB/月</div>
+            </div>
+            <div>
+              <div style="font-size:0.74rem;color:var(--jt-ink-muted);">真实单 GB</div>
+              <div id="jtOutUnit" class="jt-mono" style="font-size:clamp(0.92rem,2.6vw,1.08rem);font-weight:800;color:var(--jt-ochre);white-space:nowrap;">¥0.158/GB</div>
+            </div>
+          </div>
+          <div id="jtCalcWarn" style="display:none;margin-top:0.65rem;" class="jt-callout is-warn">
+            ⚠️ 当前选择「整年总量」口径（如灵动云 ¥99/70GB 年或暮光 ¥109/70GB 年），全年总配额固定共享，非每月清零重置。
+          </div>
+        </div>
+
+        <div class="jt-card">
+          <div class="jt-tabs" role="tablist" aria-label="核心原理示意图切换">
+            <button type="button" class="jt-pill is-active" data-diag-tab="DIAG-02">年付口径 (DIAG-02)</button>
+            <button type="button" class="jt-pill" data-diag-tab="DIAG-19">Reality 握手 (DIAG-19)</button>
+            <button type="button" class="jt-pill" data-diag-tab="DIAG-25">Fake-IP DNS (DIAG-25)</button>
+            <button type="button" class="jt-pill" data-diag-tab="DIAG-30">六层排障树 (DIAG-30)</button>
+          </div>
+          <div class="jt-tab-panel is-active" data-diag-panel="DIAG-02"><DiagramSvg diagramId="DIAG-02" /></div>
+          <div class="jt-tab-panel" data-diag-panel="DIAG-19"><DiagramSvg diagramId="DIAG-19" /></div>
+          <div class="jt-tab-panel" data-diag-panel="DIAG-25"><DiagramSvg diagramId="DIAG-25" /></div>
+          <div class="jt-tab-panel" data-diag-panel="DIAG-30"><DiagramSvg diagramId="DIAG-30" /></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Zone 5：精选 FAQ 与公开资料方法论 -->
+  <section class="jt-section jt-section-alt">
+    <div class="jt-container">
+      <div class="jt-sec-head">
+        <div>
+          <span class="jt-badge jt-mono">KNOWLEDGE FAQ · {allFaqs.length} 条原创新编问答</span>
+          <h2 style="margin-top:0.4rem;">选型口径与工程高频问答精选</h2>
+        </div>
+        <a href="/faq/" class="jt-btn jt-btn-outline jt-btn-sm">检索全部 {allFaqs.length} 条 FAQ →</a>
+      </div>
+
+      {homeFaqs.map((faq) => (
+        <details class="jt-faq-item">
+          <summary>
+            <span>{faq.question}</span>
+            <span class="jt-mono" style="font-size:0.76rem;color:var(--jt-ink-muted);">展开</span>
+          </summary>
+          <div class="jt-faq-body">
+            {faq.answer} <a href={faq.relatedPath}>查看专题详解 →</a>
+          </div>
+        </details>
+      ))}
+
+      <div class="jt-card" style="margin-top:1.15rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.85rem;">
+        <div style="font-size:0.86rem;color:var(--jt-ink-body);max-width:880px;">
+          <strong>公开资料收录口径声明：</strong>机场图严格锁定 20 家核心品牌（#1 环球梯）与 61 条官方套餐，不引入任何第三方目录品牌；不伪造测速截图与延迟跑分；光速云优惠码 <code class="jt-mono">AMM</code>（新人8折）保留「补充资料已收录 · 需官网结算页核销确认」原有边界。
+        </div>
+        <a href="/methodology/" class="jt-btn jt-btn-outline jt-btn-sm">阅读公开方法论 →</a>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      // Filter coordination between Stage Coordinate Atlas & Accordion Directory
+      var filterBtns = document.querySelectorAll('#jtStageFilters .jt-pill');
+      var accItems = document.querySelectorAll('#jtBrandAccordion .jt-acc-item');
+
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          filterBtns.forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          var mode = btn.getAttribute('data-filter') || 'all';
+          if (typeof window.__jtApplyAtlasFilter === 'function') {
+            window.__jtApplyAtlasFilter(mode);
+          }
+          accItems.forEach(function (item) {
+            var id = item.getAttribute('data-brand-id');
+            var price = Number(item.getAttribute('data-min-price') || '99');
+            var promo = item.getAttribute('data-has-promo') === '1';
+            var dedicated = item.getAttribute('data-dedicated') === '1';
+            var onetime = item.getAttribute('data-onetime') === '1';
+            var ok = true;
+            if (mode === 'budget') ok = price <= 20;
+            else if (mode === 'promo') ok = promo;
+            else if (mode === 'dedicated') ok = dedicated;
+            else if (mode === 'shanyue') ok = id === 'shanyue';
+            else if (mode === 'onetime') ok = onetime;
+            item.style.display = ok ? '' : 'none';
+          });
+        });
+      });
+
+      // Home Calculator
+      function recalc() {
+        var price = Math.max(0.1, Number(document.getElementById('jtCalcPrice')?.value || 19));
+        var data = Math.max(1, Number(document.getElementById('jtCalcData')?.value || 120));
+        var period = document.getElementById('jtCalcPeriod')?.value || 'month';
+        var mult = Math.max(0.1, Number(document.getElementById('jtCalcMult')?.value || 1));
+
+        var monthlyCost = period === 'month' || period === 'onetime' ? price : price / 12;
+        var totalRaw = period === 'year_monthly' ? data * 12 : data;
+        var effTotal = totalRaw / mult;
+        var effMonthly = period === 'year_total' ? effTotal / 12 : period === 'onetime' ? effTotal : data / mult;
+        var unit = price / effTotal;
+
+        var mEl = document.getElementById('jtOutMonth');
+        var eEl = document.getElementById('jtOutEff');
+        var uEl = document.getElementById('jtOutUnit');
+        var wEl = document.getElementById('jtCalcWarn');
+        if (mEl) mEl.textContent = period === 'onetime' ? '¥' + price.toFixed(2) + ' (一次)' : '¥' + monthlyCost.toFixed(2);
+        if (eEl) eEl.textContent = effMonthly.toFixed(1) + (period === 'onetime' ? ' GB总量' : ' GB/月');
+        if (uEl) uEl.textContent = '¥' + unit.toFixed(3) + '/GB';
+        if (wEl) wEl.style.display = period === 'year_total' ? 'block' : 'none';
+      }
+
+      ['jtCalcPrice', 'jtCalcData', 'jtCalcPeriod', 'jtCalcMult'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', recalc);
+          el.addEventListener('change', recalc);
+        }
+      });
+
+      // Diagram Stage Tabs
+      var diagBtns = document.querySelectorAll('[data-diag-tab]');
+      var diagPanels = document.querySelectorAll('[data-diag-panel]');
+      diagBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var target = btn.getAttribute('data-diag-tab');
+          diagBtns.forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          diagPanels.forEach(function (p) {
+            p.classList.toggle('is-active', p.getAttribute('data-diag-panel') === target);
+          });
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

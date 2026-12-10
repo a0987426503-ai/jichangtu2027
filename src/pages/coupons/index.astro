@@ -1,0 +1,145 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CouponBadge from '@/components/CouponBadge.astro';
+import DiagramSvg from '@/components/DiagramSvg.astro';
+import { getCoreCoupons, getCoreProviders } from '@/lib/core-guard';
+import { buildBreadcrumbSchema } from '@/lib/seo';
+
+const providers = getCoreProviders();
+const coupons = getCoreCoupons();
+const guangsuyun = providers.find((p) => p.id === 'guangsuyun')!;
+
+const schemas = [
+  buildBreadcrumbSchema([
+    { name: '首页', path: '/' },
+    { name: '官方优惠专区', path: '/coupons/' },
+  ]),
+];
+---
+<BaseLayout
+  seo={{
+    title: '官方优惠码台账 2027｜光速云 AMM 证据边界与核心20家优惠汇总 - 机场图',
+    description: '完整核查核心 20 家机场优惠码状态：光速云新人8折 AMM（保留结算页核销边界）、12 家历史快照优惠码与 7 家公开定价直购。',
+    path: '/coupons/',
+    schemas,
+  }}
+>
+  <section class="jt-stage" style="padding:1.75rem 0;">
+    <div class="jt-container">
+      <div class="jt-stage-top">
+        <span class="jt-kicker">PROMO GOVERNANCE · 真实证据边界零虚构</span>
+        <h1 class="jt-h1">20 家核心机场官方优惠码与核销边界台账</h1>
+        <p class="jt-lead">
+          严格区分「补充活动录入（需结算页应用核销）」「历史快照收录（12 家）」与「公开定价直购（7 家）」，绝不将未取得实单回执的代码包装为已核销成功。
+        </p>
+        <div class="jt-filter-pills" id="jtCouponFilters">
+          <button type="button" class="jt-pill is-active" data-cfilter="all">全部 20 家</button>
+          <button type="button" class="jt-pill" data-cfilter="recorded_pending_checkout">补充待核销 (1 家 · AMM)</button>
+          <button type="button" class="jt-pill" data-cfilter="snapshot_recorded">历史快照收录 (12 家)</button>
+          <button type="button" class="jt-pill" data-cfilter="no_coupon">无码公开直购 (7 家)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="jt-section">
+    <div class="jt-container">
+      <!-- 光速云 AMM 专题焦距卡 -->
+      <div class="jt-card" style="border-left:5px solid var(--jt-ochre);background:var(--jt-ochre-soft);margin-bottom:1.25rem;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:0.75rem;">
+          <div>
+            <span class="jt-badge jt-badge-ochre jt-mono">重点核对 · #8 光速云 (guangsuyun)</span>
+            <h2 style="font-size:1.2rem;margin-top:0.35rem;">光速云优惠码 AMM（新人注册 8 折 · 保留原有证据边界）</h2>
+          </div>
+          <div style="display:flex;gap:0.5rem;">
+            <a href="/atlas/guangsuyun/" class="jt-btn jt-btn-outline jt-btn-sm">光速云完整档案</a>
+            <a href="/go/guangsuyun/" rel="sponsored nofollow noopener noreferrer" target="_blank" class="jt-btn jt-btn-emerald jt-btn-sm">
+              前往光速云通道 ↗
+            </a>
+          </div>
+        </div>
+        <p style="font-size:0.88rem;color:var(--jt-ink-body);margin:0 0 0.75rem;">
+          按新人首次下单 8 折理论换算：¥18 入门月付折后约 ¥14.40（¥0.144/GB），¥96 年付折后约 ¥76.80（¥0.107/GB）。因尚无官网原始公告或实单结算核销凭据，请务必以结账页实时显示为准。
+        </p>
+        <CouponBadge provider={guangsuyun} mode="detail" />
+      </div>
+
+      <DiagramSvg diagramId="DIAG-04" />
+
+      <div class="jt-table-wrap" style="margin-top:1.25rem;">
+        <table class="jt-table" id="jtCouponTable">
+          <thead>
+            <tr>
+              <th>排名</th>
+              <th>机场品牌</th>
+              <th>优惠码</th>
+              <th>折扣力度与条件</th>
+              <th>核实状态边界</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {coupons.map((c) => {
+              const p = providers.find((x) => x.id === c.brandId)!;
+              return (
+                <tr data-status={c.verificationStatus}>
+                  <td class="jt-mono" style="font-weight:800;">#{String(c.rankReference).padStart(2, '0')}</td>
+                  <td>
+                    <a href={`/atlas/${p.id}/`} style="font-weight:700;">{c.brandName}</a>
+                    <div class="jt-mono" style="font-size:0.72rem;color:var(--jt-ink-muted);">{c.checkedAt}</div>
+                  </td>
+                  <td>
+                    {c.discountCode ? (
+                      <button
+                        type="button"
+                        class={`jt-badge jt-mono jt-copy-btn ${c.verificationStatus === 'recorded_pending_checkout' ? 'jt-badge-ochre' : 'jt-badge-emerald'}`}
+                        data-copy={c.discountCode}
+                        style="cursor:pointer;"
+                      >
+                        {c.discountCode} 复制
+                      </button>
+                    ) : (
+                      <span style="color:var(--jt-ink-muted);">无</span>
+                    )}
+                  </td>
+                  <td style="font-size:0.82rem;">
+                    <strong>{c.discountBenefit ?? '公开标准定价'}</strong>
+                    <div style="font-size:0.75rem;color:var(--jt-ink-muted);">{c.eligibility}</div>
+                  </td>
+                  <td style="font-size:0.8rem;">
+                    <span class={`jt-badge ${c.verificationStatus === 'recorded_pending_checkout' ? 'jt-badge-ochre' : c.verificationStatus === 'snapshot_recorded' ? 'jt-badge-cerulean' : ''}`}>
+                      {c.statusLabel}
+                    </span>
+                    <div style="font-size:0.74rem;color:var(--jt-ink-muted);margin-top:0.2rem;">{c.source}</div>
+                  </td>
+                  <td style="white-space:nowrap;">
+                    <a href={`/go/${p.id}/`} rel="sponsored nofollow noopener noreferrer" target="_blank" class="jt-btn jt-btn-emerald jt-btn-sm">
+                      直达 ↗
+                    </a>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var btns = document.querySelectorAll('#jtCouponFilters [data-cfilter]');
+      var rows = document.querySelectorAll('#jtCouponTable tbody tr');
+      btns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          btns.forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          var mode = btn.getAttribute('data-cfilter');
+          rows.forEach(function (tr) {
+            tr.style.display = mode === 'all' || tr.getAttribute('data-status') === mode ? '' : 'none';
+          });
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

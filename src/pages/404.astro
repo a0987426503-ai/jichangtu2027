@@ -1,0 +1,28 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+<BaseLayout
+  seo={{
+    title: '页面未找到 (404)｜机场图',
+    description: '您访问的页面不存在，请返回首页坐标图谱或使用站内搜索查找。',
+    path: '/404/',
+    noindex: true,
+    nofollow: true,
+  }}
+>
+  <section class="jt-section">
+    <div class="jt-container" style="max-width:680px;text-align:center;">
+      <div class="jt-card">
+        <span class="jt-badge jt-badge-ochre jt-mono">404 NOT FOUND</span>
+        <h1 style="margin:0.65rem 0 0.45rem;">该站台坐标不存在</h1>
+        <p style="color:var(--jt-ink-muted);margin:0 0 1.1rem;">
+          您访问的路径可能已迁移或尚未开通，建议返回首页交互图谱或通过搜索定位所需资料。
+        </p>
+        <div style="display:flex;justify-content:center;gap:0.6rem;flex-wrap:wrap;">
+          <a href="/" class="jt-btn jt-btn-emerald">返回首页图谱</a>
+          <a href="/search/" class="jt-btn jt-btn-outline">全站检索</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,40 @@
+name: Build & Submit IndexNow
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-and-notify-indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build static site & verify IndexNow assets
+        env:
+          SITE_ORIGIN: https://jichangtu2027.top
+          INDEXNOW_KEY: b9a6bcfc9a82bd6a12ec55663ca7dd70
+        run: |
+          npm run build
+          npm run verify:indexnow
+
+      - name: Submit sitemap URLs to IndexNow API
+        if: success()
+        env:
+          SITE_ORIGIN: https://jichangtu2027.top
+          INDEXNOW_KEY: b9a6bcfc9a82bd6a12ec55663ca7dd70
+        run: |
+          # 等待线上部署生效后自动推送 sitemap 全量 URL 至 https://api.indexnow.org/indexnow
+          node scripts/indexnow-submit.mjs --push --allow-pending-dns

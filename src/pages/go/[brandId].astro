@@ -1,0 +1,62 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CouponBadge from '@/components/CouponBadge.astro';
+import { getCoreProviders } from '@/lib/core-guard';
+import type { CoreProvider } from '@/types/core';
+
+export function getStaticPaths() {
+  return getCoreProviders().map((provider) => ({
+    params: { brandId: provider.id },
+    props: { provider },
+  }));
+}
+
+interface Props {
+  provider: CoreProvider;
+}
+
+const { provider } = Astro.props;
+---
+<BaseLayout
+  seo={{
+    title: `正在前往 ${provider.name} 推广通道｜机场图安全跳转网关`,
+    description: `${provider.name} 官方推广跳转中转页，同步提示优惠码及核销证据边界。`,
+    path: `/go/${provider.id}/`,
+    noindex: true,
+    nofollow: true,
+  }}
+>
+  <section class="jt-section">
+    <div class="jt-container" style="max-width:740px;">
+      <div class="jt-card" style="border-top:4px solid var(--jt-emerald);">
+        <span class="jt-badge jt-badge-emerald jt-mono">AFFILIATE GATEWAY · 核心第 {provider.rankReference} 名通道</span>
+        <h1 style="margin:0.65rem 0 0.45rem;font-size:1.55rem;">即将前往：{provider.name}（{provider.id}）</h1>
+        <p style="font-size:0.92rem;color:var(--jt-ink-body);">
+          该入口直连核心数据库锁定的专属推广地址。本站所有外部推广链接均标注 <code class="jt-mono">rel="sponsored nofollow noopener noreferrer"</code>，请于官网结算页核实最新实时条款与金额。
+        </p>
+
+        <div style="margin:1rem 0;">
+          <CouponBadge provider={provider} mode="detail" />
+        </div>
+
+        <div style="padding:0.75rem;background:var(--jt-grid-bg);border:1px solid var(--jt-line-hair);border-radius:6px;font-size:0.82rem;word-break:break-all;">
+          <strong>目标地址：</strong>
+          <span class="jt-mono">{provider.affiliateUrl}</span>
+        </div>
+
+        <div style="margin-top:1.15rem;display:flex;flex-wrap:wrap;gap:0.65rem;">
+          <a
+            href={provider.affiliateUrl}
+            rel="sponsored nofollow noopener noreferrer"
+            class="jt-btn jt-btn-emerald"
+          >
+            立即前往 {provider.name} 官网 ↗
+          </a>
+          <a href={`/atlas/${provider.id}/`} class="jt-btn jt-btn-outline">
+            返回 {provider.name} 完整档案
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

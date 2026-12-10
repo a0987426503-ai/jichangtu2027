@@ -1,0 +1,101 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CoordinateAtlas from '@/components/CoordinateAtlas.astro';
+import CouponBadge from '@/components/CouponBadge.astro';
+import {
+  computePlanCostMetrics,
+  getCoreProviders,
+  getPlansByBrand,
+  getPrimaryMonthlyPlan,
+} from '@/lib/core-guard';
+import { BRAND_INSIGHTS } from '@/lib/brand-insights';
+import { buildBreadcrumbSchema } from '@/lib/seo';
+
+const providers = getCoreProviders();
+const schemas = [
+  buildBreadcrumbSchema([
+    { name: '首页', path: '/' },
+    { name: '机场图谱', path: '/atlas/' },
+  ]),
+];
+---
+<BaseLayout
+  seo={{
+    title: '2027 核心 20 家机场图谱总览｜坐标筛选、单GB与优惠台账 - 机场图',
+    description: '完整呈现核心 20 家专线机场坐标分布、1–20 锁定序列、月付/年付/一次性套餐及优惠码边界。',
+    path: '/atlas/',
+    schemas,
+  }}
+>
+  <section class="jt-stage">
+    <div class="jt-container">
+      <div class="jt-stage-top">
+        <span class="jt-kicker">CORE 20 ATLAS · 严选锁定 1–20 名</span>
+        <h1 class="jt-h1">核心 20 家机场坐标图谱与全品牌名录</h1>
+        <p class="jt-lead">
+          严格隔离并仅收录自有 20 家核心品牌（环球梯固定第 1 名，闪跃 4 档 1× 倍率官图锁定），绝不掺入第三方目录机场。
+        </p>
+      </div>
+      <CoordinateAtlas />
+    </div>
+  </section>
+
+  <section class="jt-section">
+    <div class="jt-container">
+      <div class="jt-grid-2">
+        {providers.map((p) => {
+          const primary = getPrimaryMonthlyPlan(p.id)!;
+          const metrics = computePlanCostMetrics(primary);
+          const brandPlans = getPlansByBrand(p.id);
+          const insight = BRAND_INSIGHTS[p.id];
+          return (
+            <article class="jt-card" style={p.rankReference === 1 ? 'border-top:4px solid var(--jt-emerald);' : ''}>
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.6rem;margin-bottom:0.6rem;">
+                <div>
+                  <span class={`jt-badge jt-mono ${p.rankReference === 1 ? 'jt-badge-emerald' : ''}`}>
+                    #{String(p.rankReference).padStart(2, '0')} · {p.launchedYear}年
+                  </span>
+                  <h2 style="font-size:1.18rem;margin-top:0.35rem;">
+                    <a href={`/atlas/${p.id}/`} style="color:var(--jt-ink);">{p.name}</a>
+                  </h2>
+                </div>
+                <div style="text-align:right;">
+                  <div class="jt-mono" style="font-size:1.12rem;font-weight:800;color:var(--jt-ink);">¥{primary.price}/月</div>
+                  <div class="jt-mono" style="font-size:0.78rem;color:var(--jt-emerald-deep);">
+                    {primary.dataGb}GB · ¥{metrics.costPerGb.toFixed(3)}/GB
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:flex;flex-wrap:wrap;gap:0.35rem;margin-bottom:0.55rem;">
+                <span class="jt-badge">{p.lineTypeRaw}</span>
+                <span class="jt-badge">{p.protocolsRaw}</span>
+                <span class="jt-badge">{brandPlans.length} 款套餐</span>
+              </div>
+
+              <p style="font-size:0.86rem;color:var(--jt-ink-body);margin:0 0 0.65rem;">
+                {insight?.pricingObservation}
+              </p>
+
+              <div style="margin-bottom:0.75rem;">
+                <CouponBadge provider={p} mode="compact" />
+              </div>
+
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <a href={`/atlas/${p.id}/`} class="jt-btn jt-btn-outline jt-btn-sm">查看 {brandPlans.length} 款套餐档案</a>
+                <a
+                  href={`/go/${p.id}/`}
+                  rel="sponsored nofollow noopener noreferrer"
+                  target="_blank"
+                  class="jt-btn jt-btn-emerald jt-btn-sm"
+                >
+                  前往推广通道 ↗
+                </a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

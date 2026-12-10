@@ -1,0 +1,486 @@
+---
+interface Props {
+  diagramId: string;
+  caption?: string;
+}
+
+const { diagramId, caption } = Astro.props;
+
+interface DiagramSpec {
+  id: string;
+  title: string;
+  subtitle: string;
+  lineColor: string;
+  nodes: string[];
+  note: string;
+}
+
+const SPECS: Record<string, DiagramSpec> = {
+  'DIAG-01': {
+    id: 'DIAG-01',
+    title: '20 家核心机场「月付门槛 × 单 GB 成本」坐标映射原理',
+    subtitle: '以保守下限与官方公开套餐换算真实单位成本',
+    lineColor: '#059669',
+    nodes: ['入门 ¥9.9–¥18', '主力 ¥19–¥24 (#1/#11)', '高配 ¥25–¥30+', '单 GB 区间 ¥0.13–¥0.50'],
+    note: '横轴对齐月付起始价格，纵轴对齐主推月付真实单 GB 价格；闪跃 4 档明确标注 1× 倍率。',
+  },
+  'DIAG-02': {
+    id: 'DIAG-02',
+    title: '年付周期口径对照：每月重置 (monthly_reset) vs 整年总量 (annual_total)',
+    subtitle: '识别灵动云 ¥99/70GB 年与暮光加速 ¥109/70GB 年真实配额曲线',
+    lineColor: '#EA580C',
+    nodes: ['月重置：每月1日补满 60GB (×12=720GB)', '整年总量：全年共享 70GB (均值 5.8GB/月)', '倍率系数：1× vs 2× 消耗斜率'],
+    note: '购买年付套餐前必须核对 dataPeriod 字段，避免把“全年一次性总量”误当成“每月可用额度”。',
+  },
+  'DIAG-03': {
+    id: 'DIAG-03',
+    title: '异构双机场容灾：主力月付 + 不限时流量包 (`lifetime_quota`) 故障转移',
+    subtitle: '结合 Mihomo fallback 策略组实现主线波动秒级切换',
+    lineColor: '#059669',
+    nodes: ['主用专线月付 (主力出口)', '健康检查 Probe (url-test)', '自动回落至不限时包 (隐形人/飞V/梯子云等)', '恢复后自动切回主力'],
+    note: '不限时流量包不按月清零，配合异构线路（如 IEPL 主力 + BGP 备线）可显著提升长期连通率。',
+  },
+  'DIAG-04': {
+    id: 'DIAG-04',
+    title: '优惠码三态信息披露与证据边界模型',
+    subtitle: '如实区分补充待核销、历史快照收录与无码直购',
+    lineColor: '#EA580C',
+    nodes: ['补充待核销：光速云 AMM (新人8折·需结账核销)', '历史快照：HQ66/dly88 等12枚', '公开直购：#9–#15 共7家置 null'],
+    note: '光速云 AMM 暂无官方公告或实单核销回执，前台必须保留完整证据边界提示。',
+  },
+  'DIAG-05': {
+    id: 'DIAG-05',
+    title: 'Windows 11 网络出站分层：System Proxy、WinHTTP 与 TUN 虚拟网卡',
+    subtitle: '定位浏览器、UWP 商店与 PowerShell/WSL2 各自命中的代理通道',
+    lineColor: '#5B21B6',
+    nodes: ['浏览器/Electron (WinINet 系统代理)', '系统服务/更新 (WinHTTP)', '终端/游戏/CLI (TUN Wintun 3层接管)', 'Localhost 回环豁免 (UWP)'],
+    note: '当普通浏览器通而终端或软件不通时，通常因应用未读取 WinINet 而需开启 TUN 或注入环境变量。',
+  },
+  'DIAG-06': {
+    id: 'DIAG-06',
+    title: 'Win11 WSL2 Mirrored 镜像网络 vs NAT 模式代理互通对比',
+    subtitle: '告别每次重启查询宿主机动态网关 IP 的配置方案',
+    lineColor: '#5B21B6',
+    nodes: ['NAT 模式：需读 /etc/resolv.conf 宿主机 IP + 允许局域网', 'Mirrored 模式：WSL2 直接共享 127.0.0.1', 'Windows 防火墙放行入站'],
+    note: 'Win11 22H2+ 开启 networkingMode=mirrored 后，Linux 子系统可直接访问 127.0.0.1:7897。',
+  },
+  'DIAG-07': {
+    id: 'DIAG-07',
+    title: 'macOS `pfctl`、`utun` 虚拟接口与 Zsh 终端代理协同架构',
+    subtitle: 'Sequoia/Tahoe 本地网络权限边界与无 Helper 透明转发',
+    lineColor: '#5B21B6',
+    nodes: ['GUI 客户端 (System Extension / utun)', 'pf 防火墙状态转发规则', 'Zsh/Homebrew 环境变量函数', 'scutil --dns 分流解析'],
+    note: '合盖休眠唤醒若出现假死，可通过重置 utun 或切换网络位置快速恢复路由表。',
+  },
+  'DIAG-08': {
+    id: 'DIAG-08',
+    title: 'Linux `cgroup v2` + `nftables` (`meta cgroup`) 按进程组透明代理',
+    subtitle: '精准让特定 systemd 服务或容器走 TProxy/TUN 而不影响全机',
+    lineColor: '#5B21B6',
+    nodes: ['systemd Slice / cgroup v2 打标', 'nftables prerouting/output 钩子', 'fwmark 策略路由表 (table 100)', 'Mihomo TProxy / sing-box TUN'],
+    note: '结合 fwmark 避让代理内核自身出口流量，彻底杜绝路由死循环。',
+  },
+  'DIAG-09': {
+    id: 'DIAG-09',
+    title: 'Android 单 VPN 槽位互斥与 Private Space 双空间隧道隔离',
+    subtitle: '分应用白名单规避网银/支付风控与后台保活关键链路',
+    lineColor: '#5B21B6',
+    nodes: ['VpnService 单实例槽位', 'Access Control 白名单直连 (微信/银行)', 'Android 15 私人空间独立网络栈', '电池白名单锁定后台'],
+    note: '系统级 Private DNS (DoT) 易与客户端 Fake-IP 冲突，建议在移动设备设为关闭或自动。',
+  },
+  'DIAG-10': {
+    id: 'DIAG-10',
+    title: 'iOS 50MB NetworkExtension 内存红线与规则集裁剪策略',
+    subtitle: '防止 Shadowrocket/Stash 在后台或看 4K 视频时被 Jetsam 强杀',
+    lineColor: '#5B21B6',
+    nodes: ['iOS NE 扩展进程硬限 50MB', '全量 GeoSite (高占用) → 精简 RULE-SET', '关闭冗余日志与高频并发测速', '保留 On-Demand 按需重连'],
+    note: '精简后规则常驻内存可控制在 18–26MB，避免 5G 与 Wi-Fi 切换时断连崩溃。',
+  },
+  'DIAG-11': {
+    id: 'DIAG-11',
+    title: '家庭单臂旁路由（Bypass Gateway）无环路 DHCP/DNS 拓扑图',
+    subtitle: '精准通过 DHCP Option 3/6 仅下发给需要透明代理的终端',
+    lineColor: '#5B21B6',
+    nodes: ['光猫桥接 → 主路由拨号 (192.168.1.1)', '旁路由关闭 DHCP (192.168.1.2)', '网关/DNS 按需指向旁路由', '禁止 Flow Offloading 旁路绕过'],
+    note: '旁路由与主路由处于同一子网时，关闭硬件加速或采用策略分流避免非对称丢包。',
+  },
+  'DIAG-12': {
+    id: 'DIAG-12',
+    title: 'OpenWrt 双 WAN（电信+移动）`mwan3` 策略路由叠加机场入口',
+    subtitle: '让南方电信节点入口与北方移动入口分别匹配对应本地宽带',
+    lineColor: '#5B21B6',
+    nodes: ['WAN1 电信宽带', 'WAN2 移动宽带', 'mwan3 按目标入口 IP 分流策略', 'SQM cake 队列防 Bufferbloat'],
+    note: '避免跨网宽带绕行，同时通过 SQM 降低大流量下载时的语音/游戏抖动。',
+  },
+  'DIAG-13': {
+    id: 'DIAG-13',
+    title: 'PVE / ESXi LXC 容器化轻量网关与多 VLAN 家庭安全隔离',
+    subtitle: '隔离 IoT 智能家居、访客 Wi-Fi 与研发工作区路由平面',
+    lineColor: '#5B21B6',
+    nodes: ['VLAN 10 办公/研发 (接入代理网关)', 'VLAN 20 IoT 智能家居 (全直连隔离)', 'PVE Alpine LXC (sing-box 40MB RAM)', 'Tailscale Subnet 异地接入'],
+    note: '将透明代理网关独立容器化后，硬件主路由升级或重启不再影响核心网关稳定性。',
+  },
+  'DIAG-14': {
+    id: 'DIAG-14',
+    title: '群晖 DSM / 飞牛 fnOS 代理加速与 DDNS / PT 下载防冲突拓扑',
+    subtitle: '防止外网穿透回程被代理网关劫持及海量 BT 连接耗光套餐配额',
+    lineColor: '#5B21B6',
+    nodes: ['Docker 拉镜像/刮削 (走 HTTP 代理端口)', 'DDNS / Lucky 入站流量 (原路直连回程)', 'PT / QBittorrent (MAC/IP 严格绕过)', '独立策略端口隔离'],
+    note: 'NAS 不建议整机全局走旁路由网关，推荐仅给容器守护进程或特定拉取端口配置代理。',
+  },
+  'DIAG-15': {
+    id: 'DIAG-15',
+    title: 'Mihomo 数据包生命周期：DNS 拦截 → Sniffer 嗅探 → 规则树 → 出站',
+    subtitle: '解析为何规则顺序、`no-resolve` 与 `find-process-mode` 决定分流准确性',
+    lineColor: '#0284C7',
+    nodes: ['1. 入站接收 (TUN/Mixed)', '2. Fake-IP DNS 映射还原', '3. TLS/HTTP Sniffer 嗅探真实域名', '4. Rules 从上至下首命中', '5. 策略组出站'],
+    note: '将高频 DOMAIN-SUFFIX 置于 IP-CIDR 之前并按需添加 no-resolve，可避免不必要的本地 DNS 查询。',
+  },
+  'DIAG-16': {
+    id: 'DIAG-16',
+    title: '二进制规则集 `.mrs` / `.srs` 编译流水线与内存压缩对比',
+    subtitle: 'GitHub Actions 自动化拉取上游规则并编译为低内存前缀树',
+    lineColor: '#0284C7',
+    nodes: ['YAML/JSON 源规则列表', 'Actions 自动触发编译', 'mihomo convert-ruleset / sing-box rule-set compile', '产物 .mrs / .srs CDN 分发'],
+    note: '二进制规则集加载耗时从数秒降至几十毫秒，且大幅降低嵌入式软路由 OOM 风险。',
+  },
+  'DIAG-17': {
+    id: 'DIAG-17',
+    title: 'sing-box 1.11 / 1.12 新版 `route.action` 与 `endpoints` 架构图',
+    subtitle: '统一 `sniff` / `hijack-dns` / `route` 动作流，告别已弃用旧字段',
+    lineColor: '#0284C7',
+    nodes: ['Inbound 入站流量', 'Action: sniff 协议探测', 'Action: hijack-dns 劫持解析', 'Rule-Set (.srs) 路由匹配', 'Outbound / Endpoint 出站'],
+    note: '新版移除 inbound sniff 与 outbound_domain_strategy，全部统一在 route.rules 动作链中编排。',
+  },
+  'DIAG-18': {
+    id: 'DIAG-18',
+    title: '链式代理（`dialer-proxy` / `detour`）双跳传输封装路径',
+    subtitle: '用专线机场作前置跳板，串联自建纯净住宅落地节点',
+    lineColor: '#0284C7',
+    nodes: ['本地客户端', '第1跳：IEPL/IPLC 机场入口', '第2跳：机场海外出口中转', '最终落地：独享纯净静态 IP', '目标风控平台'],
+    note: '需留意双跳叠加封装后的 MTU 空间余量与多跳延迟总和（RTT1 + RTT2）。',
+  },
+  'DIAG-19': {
+    id: 'DIAG-19',
+    title: 'VLESS + Reality + XTLS-Vision 抗主动探测与偷借证书握手时序',
+    subtitle: '对比合法客户端鉴权放行与未知探测流量透明回落分支',
+    lineColor: '#0284C7',
+    nodes: ['ClientHello (uTLS + 借用 SNI + ShortId)', '合法鉴权：进入 Reality 加密通道', '主动探测：无缝透传给真实目标站 (如微软/苹果)', 'Vision Padding 抹平内层 TLS 特征'],
+    note: '服务端无需自购域名与证书即可提供完整 TLS 1.3 伪装，且消除 TLS-in-TLS 长度特征。',
+  },
+  'DIAG-20': {
+    id: 'DIAG-20',
+    title: 'VLESS XHTTP (SplitHTTP) 上下行通道分离传输示意图',
+    subtitle: '解耦上行请求与下行响应流以穿透复杂 HTTP 中间盒干扰',
+    lineColor: '#0284C7',
+    nodes: ['客户端数据拆分', '上行通道：独立 HTTP POST 分片', '下行通道：独立流式响应 (H2/H3)', '服务端会话重组转发'],
+    note: '相比传统单条 gRPC 流，SplitHTTP 降低了弱网下单个 HTTP/2 连接队头阻塞的影响。',
+  },
+  'DIAG-21': {
+    id: 'DIAG-21',
+    title: 'Hysteria 2 (QUIC Brutal) vs 传统 TCP 丢包吞吐曲线对比',
+    subtitle: '高丢包弱网环境下主动发包速率声明与拥塞控制机制差异',
+    lineColor: '#0284C7',
+    nodes: ['丢包率 0%–2%：TCP BBR 与 QUIC 均满速', '丢包率 5%–15%：传统 CUBIC 降窗暴跌', 'Hy2 Brutal 按设定 up/down_mbps 维持吞吐', '注意：高填虚标反增重传拥塞'],
+    note: '客户端上行/下行带宽应按真实宽带上限的 80%–90% 填写，不可盲目填 1000Mbps。',
+  },
+  'DIAG-22': {
+    id: 'DIAG-22',
+    title: '运营商晚高峰 UDP QoS 限速与 Hysteria 2 端口跳跃机制',
+    subtitle: '动态轮换 UDP 五元组端口以避开单端口长流限速阈值',
+    lineColor: '#0284C7',
+    nodes: ['单 UDP 端口持续大流量 → 触发运营商 QoS', 'Port Hopping 定时切换目的端口区间', '服务端 iptables/nftables DNAT 统一回收到监听口', 'QUIC Connection ID 保持连接不断'],
+    note: '若企业网或校园网直接禁绝所有 UDP 出站，须回退至基于 TCP 443 的 VLESS 或 Trojan。',
+  },
+  'DIAG-23': {
+    id: 'DIAG-23',
+    title: '公网直连、BGP 公网中转与 IEPL/IPLC 物理专线路径对比',
+    subtitle: '拆解国际出口拥塞点位置与二层以太网透传的稳定性原理',
+    lineColor: '#059669',
+    nodes: ['直连：家宽 → 公网国际出口 (晚高峰易丢包) → 海外节点', '中转：家宽 → 国内转发机 → 优化线路 → 海外落地', 'IEPL/IPLC：家宽 → BGP 入口 → 跨境内网物理专线 → 海外落地'],
+    note: 'IEPL/IPLC 跳过公网国际出口队列竞争，代价是跨境专线带宽采购成本显著高于普通直连。',
+  },
+  'DIAG-24': {
+    id: 'DIAG-24',
+    title: '原生 IP、广播 IP 与住宅家宽 ASN 归属核查链',
+    subtitle: 'RIR WHOIS 归属、BGP 宣告与风控数据库评分关联',
+    lineColor: '#0284C7',
+    nodes: ['原生 IP：注册地与广播机房地理一致', '广播 IP：他国 ASN 经 BGP 跨区宣告至本地', '住宅家宽：ASN 归属消费级 ISP 宽带商', '流媒体与 AI 平台综合风控分值'],
+    note: '即便使用原生 IP，若同一出口被海量用户高并发共享，仍可能触发人机验证或风控限流。',
+  },
+  'DIAG-25': {
+    id: 'DIAG-25',
+    title: 'Fake-IP (`198.18.0.0/16`) vs Redir-Host 解析时序与防泄漏边界',
+    subtitle: '解释本地虚拟 IP 映射如何实现 0ms 响应与跳过本地解析污染',
+    lineColor: '#0284C7',
+    nodes: ['Redir-Host：必须先等本地/远程 DNS 返回真实 IP 再发起连接', 'Fake-IP：立即分配 198.18.x.x 假 IP 并把域名直接交远端节点解析', 'fake-ip-filter 放行内网/NTP/游戏大厅域名'],
+    note: 'Chrome 开启安全 DNS 或 ping 测试返回 198.18.x.x 均为与 Fake-IP 机制相关的典型现象。',
+  },
+  'DIAG-26': {
+    id: 'DIAG-26',
+    title: 'SmartDNS + Mihomo 双级 DNS 缓存与 EDNS Client Subnet 优化拓扑',
+    subtitle: '兼顾国内 CDN 就近高速调度与海外加密解析防污染',
+    lineColor: '#0284C7',
+    nodes: ['客户端 DNS 请求 (53/DoH)', '国内域名 → 本地运营商/SmartDNS (带本地 ECS)', '海外域名 → 代理核心远程 DoH/DoQ', 'Mihomo respect-rules 防解析死锁'],
+    note: '切勿将国内视频/网盘域名送往海外公共 DNS 解析，否则会触发跨洋 CDN 绕行变慢。',
+  },
+  'DIAG-27': {
+    id: 'DIAG-27',
+    title: 'IPv6 双栈环境下 AAAA 记录泄漏路径与客户端拦截方案',
+    subtitle: '节点仅支持 IPv4 时避免浏览器绕过代理直连海外 IPv6 地址',
+    lineColor: '#0284C7',
+    nodes: ['本地宽带已分配公网 IPv6', '浏览器请求同时查询 A 与 AAAA', '代理节点仅接管 IPv4 → IPv6 流量直出泄漏', '方案：DNS 仅过滤海外域名 AAAA 或开启双栈隧道'],
+    note: '保留国内网站 IPv6 访问的同时在分流层拦截未知海外 AAAA，可在兼容性与防泄漏间取得平衡。',
+  },
+  'DIAG-28': {
+    id: 'DIAG-28',
+    title: '2027 AI 工具链（Antigravity / Claude Code / MCP / Docker）多端口隔离图',
+    subtitle: '固定地区 AI 出口与国内研发镜像源直连分流矩阵',
+    lineColor: '#5B21B6',
+    nodes: ['港/新线路 (日常极速浏览) — 避开 AI 地区封锁', '固定美/日线路 (7891)：Antigravity / Claude / Codex / MCP', '直连通道：localhost OAuth 回调、国内 npm/PyPI 镜像、内网 Git'],
+    note: 'Node.js 22/24 原生 fetch 需配置 EnvHttpProxyAgent 或 NODE_USE_ENV_PROXY=1 才能读取环境变量。',
+  },
+  'DIAG-29': {
+    id: 'DIAG-29',
+    title: 'TLS Alert 40/42/48 与 TCP RST 握手阶段故障断点定位图',
+    subtitle: '抓包对照握手错误代码定位证书、时钟、加密套件或阻断源',
+    lineColor: '#EA580C',
+    nodes: ['SYN 超时无回包：路由不通 / 节点宕机 / 本地防火墙', '瞬时 TCP RST：中间盒干扰或目标端口主动拒绝', 'TLS Alert 40/42/48：密码套件、证书信任链或时间偏差 >90s', 'HTTP 407/502：本地代理认证或上游后端异常'],
+    note: '使用 `curl -v` 与 `openssl s_client` 即可快速分辨故障停在 TCP 层、TLS 层还是应用层。',
+  },
+  'DIAG-30': {
+    id: 'DIAG-30',
+    title: '连不上六层故障排查决策树（自近及远 3 分钟定位法）',
+    subtitle: '避免盲目重装软件或乱改复杂规则，逐层排除干扰源',
+    lineColor: '#EA580C',
+    nodes: ['L1 网卡与 UTC 时间校准', 'L2 认证门户与端口冲突', 'L3 Fake-IP 与 DoH 冲突', 'L4 订阅过期 / UA 拦截', 'L5 内核与协议兼容', 'L6 节点维护切换备线'],
+    note: '排查顺序永远从“本机基础网络与时间”开始，最后再排查机场远程节点状态。',
+  },
+  'DIAG-31': {
+    id: 'DIAG-31',
+    title: 'MikroTik RouterOS v7 原生 Container veth + 策略路由隔离模型',
+    subtitle: '以独立虚拟网桥与路由标记实现硬路由容器化透明代理零污染',
+    lineColor: '#0284C7',
+    nodes: ['LAN 终端网段 (192.168.88.0/24)', 'Mangle Prerouting 打标 (海外列表)', 'veth-proxy 独立桥接 (172.18.0.2)', 'Mihomo/sing-box 容器出站 (Main 表回环规避)'],
+    note: 'veth-proxy 必须归属独立非 LAN Bridge 或独立子网，并通过 Routing Rule 隔离主路由回环。',
+  },
+  'DIAG-32': {
+    id: 'DIAG-32',
+    title: 'Chrome ECH (Encrypted Client Hello) 外层/内层 SNI 分离与分流边界',
+    subtitle: '理解公网外层可见 cloudflare-ech.com 后为何本地代理必须依赖 DNS/Fake-IP',
+    lineColor: '#5B21B6',
+    nodes: ['HTTPS/Type65 DNS 查询获取 ECHConfig', 'Outer ClientHello (明文伪装 SNI: cloudflare-ech.com)', 'Inner ClientHello (HPKE 加密真实目标域名)', 'Mihomo Fake-IP / DNS 先验映射命中规则'],
+    note: '若本地仅依赖纯 TLS SNI 嗅探而不开启 Fake-IP 或浏览器 DoH 托管，ECH 会让真实域名对嗅探器不可见。',
+  },
+  'DIAG-33': {
+    id: 'DIAG-33',
+    title: 'JA3 (MD5 静态顺序) vs JA4 (多段可读语义) TLS 指纹与 uTLS 边界',
+    subtitle: '对比原生 Go/curl 栈与 uTLS Chrome 仿真在现代风控下的字段差异',
+    lineColor: '#5B21B6',
+    nodes: ['TLS 版本 + 密码套件表 (Cipher Suites)', '扩展顺序与椭圆曲线 (ALPN / GREASE / KeyShare)', 'JA3: 易受 Chrome 扩展随机化变更失效', 'JA4: t13d1516h2_8daaf6152771 结构化分段抗微调'],
+    note: 'uTLS 仅仿真 TLS ClientHello 握手指纹，完整浏览器行为仍需配合 HTTP/2 Settings 与真实 Cookie 上下文。',
+  },
+  'DIAG-34': {
+    id: 'DIAG-34',
+    title: '本地 Docker Subconverter + Sub-Store 离线订阅转换零泄露链路',
+    subtitle: '将包含个人 Token 的订阅链接完全锁在 127.0.0.1 内网转换流水线',
+    lineColor: '#059669',
+    nodes: ['核心机场原始订阅 (含敏感 Token)', 'Docker 隔离网络 (127.0.0.1:25500)', 'Subconverter 规则渲染 + Sub-Store 覆写清洗', 'Mihomo / sing-box / Shadowrocket 安全拉取'],
+    note: '禁止将自有 20 家机场的原始订阅链接上传至未知公共第三方在线转换站点。',
+  },
+  'DIAG-35': {
+    id: 'DIAG-35',
+    title: 'AI IDE / CLI 与远程 MCP (SSE / Streamable HTTP) 多维代理与 OAuth 隔离拓扑',
+    subtitle: '解决 Cline/Aider/MCP 走代理而 localhost OAuth 回调与内网 API 保持直连',
+    lineColor: '#5B21B6',
+    nodes: ['AI CLI / IDE (NO_PROXY=127.0.0.1,localhost)', 'Node.js 22+ EnvHttpProxyAgent / HTTP_PROXY', '固定单一国家出口 (7891 避开频繁切线风控)', 'SSE / Streamable HTTP 长连接保活流'],
+    note: 'AI 工具链须同时设置 NO_PROXY 保护本地 OAuth 回调与 MCP stdio/localhost 通信，并避开自动测速漂移出口。',
+  },
+  'DIAG-36': {
+    id: 'DIAG-36',
+    title: 'IP-ASN 自治系统号 vs MaxMind GeoIP 双维路由决策矩阵',
+    subtitle: '按真实 BGP 运营商 ASN 精确剥离 CN2 GIA/9929 与 Cloudflare/AWS Anycast',
+    lineColor: '#0284C7',
+    nodes: ['RIR WHOIS 原始注册 (APNIC/ARIN/RIPE)', 'BGP ASN 公告 (AS4809 / AS9929 / AS13335)', 'GeoIP 地理库同步延迟与广播漂移误差', 'Mihomo IP-ASN / sing-box 规则优先级路由'],
+    note: '针对跨境云厂商 Anycast 与广播 IP，按 ASN 编号匹配比单纯按国家代码 GeoIP 更准确且不易误判。',
+  },
+};
+
+const spec = SPECS[diagramId] || SPECS['DIAG-01'];
+const isDualLayerDiagram = ['DIAG-31', 'DIAG-32', 'DIAG-33', 'DIAG-34', 'DIAG-35', 'DIAG-36'].includes(spec.id);
+
+// Visual pixel-width aware 2-line SVG text wrapper so CJK + ASCII never overflows node rects
+function wrapSvgLabel(text: string, maxPx: number, fontSize = 11): string[] {
+  const charW = (ch: string) => (ch.charCodeAt(0) > 127 ? fontSize : fontSize * 0.62);
+  let line1 = '';
+  let w1 = 0;
+  let splitIdx = 0;
+  for (let i = 0; i < text.length; i++) {
+    const w = charW(text[i]);
+    if (w1 + w > maxPx && line1.length > 0) break;
+    line1 += text[i];
+    w1 += w;
+    splitIdx = i + 1;
+  }
+  if (splitIdx >= text.length) return [line1];
+  // Prefer cleaner break at space or separator if close to end of line1
+  const lastSep = Math.max(line1.lastIndexOf(' '), line1.lastIndexOf('：'), line1.lastIndexOf('('), line1.lastIndexOf('→'));
+  if (lastSep >= Math.floor(line1.length * 0.55)) {
+    splitIdx = lastSep + (line1[lastSep] === ' ' ? 1 : 0);
+    line1 = text.slice(0, splitIdx).trimEnd();
+  }
+  let rest = text.slice(splitIdx).trimStart();
+  let line2 = '';
+  let w2 = 0;
+  for (let i = 0; i < rest.length; i++) {
+    const w = charW(rest[i]);
+    if (w2 + w > maxPx - fontSize * 0.8 && i < rest.length - 1) {
+      line2 += '…';
+      break;
+    }
+    line2 += rest[i];
+    w2 += w;
+  }
+  return line2 ? [line1, line2] : [line1];
+}
+---
+<figure
+  class="jt-card"
+  style="margin:1.25rem 0;background:var(--jt-grid-bg);border:1px solid var(--jt-line-mid);"
+  aria-label={spec.title}
+>
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.65rem;">
+    <div style="display:flex;align-items:center;gap:0.5rem;">
+      <span class="jt-badge jt-mono" style={`background:${spec.lineColor};color:#FFFFFF;border-color:${spec.lineColor};`}>
+        {spec.id}
+      </span>
+      <strong style="font-size:0.96rem;color:var(--jt-ink);">{spec.title}</strong>
+    </div>
+    <span style="font-size:0.78rem;color:var(--jt-ink-muted);">{spec.subtitle}</span>
+  </div>
+
+  {isDualLayerDiagram ? (
+    <svg
+      viewBox="0 0 920 256"
+      width="920"
+      height="256"
+      role="img"
+      aria-label={spec.title}
+      style="width:100%;height:auto;display:block;background:#FFFFFF;border:1px solid var(--jt-line-hair);border-radius:6px;"
+    >
+      <defs>
+        <pattern id={`grid-${spec.id}`} width="24" height="24" patternUnits="userSpaceOnUse">
+          <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#F1F5F9" stroke-width="1"/>
+        </pattern>
+        <marker id={`arrow-${spec.id}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill={spec.lineColor}/>
+        </marker>
+      </defs>
+      <rect width="920" height="256" fill={`url(#grid-${spec.id})`}/>
+      <rect x="20" y="14" width="880" height="106" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-dasharray="6 4"/>
+      <text x="34" y="32" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" font-weight="700" fill="#64748B">CONTROL &amp; ISOLATION PLANE · 逻辑隔离 / 规则判定层</text>
+      <rect x="20" y="136" width="880" height="106" rx="8" fill="#FFFFFF" stroke={spec.lineColor} stroke-opacity="0.35"/>
+      <text x="34" y="154" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" font-weight="700" fill={spec.lineColor}>DATA &amp; TRANSPORT PLANE · 报文转发 / 协议传输层</text>
+      {spec.nodes.map((label, idx) => {
+        const count = spec.nodes.length;
+        const step = count > 1 ? 660 / (count - 1) : 0;
+        const cx = Math.round(130 + idx * step);
+        const boxW = Math.min(212, Math.floor(840 / count) - 14);
+        const boxX = Math.max(28, Math.min(892 - boxW, Math.round(cx - boxW / 2)));
+        const isTop = idx % 2 === 0;
+        const boxY = isTop ? 44 : 166;
+        const wrapped = wrapSvgLabel(label, boxW - 20, 10.5);
+        const nextCx = idx < count - 1 ? Math.round(130 + (idx + 1) * step) : cx;
+        const nextBoxX = Math.max(28, Math.min(892 - boxW, Math.round(nextCx - boxW / 2)));
+        const nextY = (idx + 1) % 2 === 0 ? 74 : 196;
+        return (
+          <g>
+            {idx < count - 1 && (
+              <path
+                d={`M ${boxX + boxW} ${boxY + 30} C ${(boxX + boxW + nextBoxX) / 2} ${boxY + 30}, ${(boxX + boxW + nextBoxX) / 2} ${nextY}, ${nextBoxX + 4} ${nextY}`}
+                fill="none"
+                stroke={spec.lineColor}
+                stroke-width="2.2"
+                marker-end={`url(#arrow-${spec.id})`}
+              />
+            )}
+            <rect x={boxX} y={boxY} width={boxW} height="60" rx="6" fill={isTop ? '#FFFFFF' : '#F8FAFC'} stroke={spec.lineColor} stroke-width="1.4"/>
+            <text x={boxX + 10} y={boxY + 17} font-family="JetBrains Mono, Consolas, monospace" font-size="9.5" font-weight="700" fill={spec.lineColor}>
+              STAGE 0{idx + 1}
+            </text>
+            <text x={boxX + 10} y={boxY + 34} font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="10.5" font-weight="700" fill="#111827">
+              {wrapped.length === 1 ? (
+                <tspan>{wrapped[0]}</tspan>
+              ) : (
+                <>
+                  <tspan x={boxX + 10} dy="0">{wrapped[0]}</tspan>
+                  <tspan x={boxX + 10} dy="14">{wrapped[1]}</tspan>
+                </>
+              )}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  ) : (
+    <svg
+      viewBox="0 0 920 176"
+      width="920"
+      height="176"
+      role="img"
+      aria-label={spec.title}
+      style="width:100%;height:auto;display:block;background:#FFFFFF;border:1px solid var(--jt-line-hair);border-radius:6px;"
+    >
+      <defs>
+        <pattern id={`grid-${spec.id}`} width="24" height="24" patternUnits="userSpaceOnUse">
+          <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#F1F5F9" stroke-width="1"/>
+        </pattern>
+      </defs>
+      <rect width="920" height="176" fill={`url(#grid-${spec.id})`}/>
+      <line x1="48" y1="68" x2="872" y2="68" stroke={spec.lineColor} stroke-width="5" stroke-linecap="round"/>
+
+      {spec.nodes.map((label, idx) => {
+        const count = spec.nodes.length;
+        const margin = count >= 6 ? 76 : count === 5 ? 92 : 120;
+        const span = 920 - margin * 2;
+        const step = count > 1 ? span / (count - 1) : 0;
+        const cx = Math.round(margin + idx * step);
+        const boxW = Math.min(250, Math.floor(876 / count) - 10);
+        const boxX = Math.max(12, Math.min(908 - boxW, Math.round(cx - boxW / 2)));
+        const fontSize = count >= 6 ? 10.2 : 11;
+        const wrapped = wrapSvgLabel(label, boxW - 14, fontSize);
+        return (
+          <g>
+            <circle cx={cx} cy="68" r="10" fill="#FFFFFF" stroke={spec.lineColor} stroke-width="4"/>
+            <text x={cx} y="42" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="11" font-weight="700" fill="#64748B">
+              STEP 0{idx + 1}
+            </text>
+            <rect x={boxX} y="92" width={boxW} height="62" rx="5" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+            <text
+              x={boxX + boxW / 2}
+              y={wrapped.length === 1 ? '127' : '117'}
+              text-anchor="middle"
+              font-family="PingFang SC, Microsoft YaHei, sans-serif"
+              font-size={fontSize}
+              font-weight="700"
+              fill="#111827"
+            >
+              {wrapped.length === 1 ? (
+                <tspan>{wrapped[0]}</tspan>
+              ) : (
+                <>
+                  <tspan x={boxX + boxW / 2} dy="0">{wrapped[0]}</tspan>
+                  <tspan x={boxX + boxW / 2} dy="15">{wrapped[1]}</tspan>
+                </>
+              )}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  )}
+
+  <figcaption style="margin-top:0.55rem;font-size:0.82rem;color:var(--jt-ink-body);">
+    {caption ? `${caption} — ` : ''}{spec.note}
+  </figcaption>
+</figure>

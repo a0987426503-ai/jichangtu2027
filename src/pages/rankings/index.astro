@@ -1,0 +1,97 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CouponBadge from '@/components/CouponBadge.astro';
+import {
+  computePlanCostMetrics,
+  getCoreProviders,
+  getPlansByBrand,
+  getPrimaryMonthlyPlan,
+} from '@/lib/core-guard';
+import { buildBreadcrumbSchema } from '@/lib/seo';
+
+const providers = getCoreProviders();
+const schemas = [
+  buildBreadcrumbSchema([
+    { name: '首页', path: '/' },
+    { name: '锁定排行榜 (1–20)', path: '/rankings/' },
+  ]),
+];
+---
+<BaseLayout
+  seo={{
+    title: '2027 核心 20 家机场锁定排行榜｜环球梯固定第1名 - 机场图',
+    description: '严格保留核心 20 家 1–20 锁定序列：环球梯固定首席，完整展示 61 条官方套餐起价、单 GB 成本、闪跃 4 档 1× 倍率与优惠码状态。',
+    path: '/rankings/',
+    schemas,
+  }}
+>
+  <section class="jt-stage" style="padding:1.75rem 0;">
+    <div class="jt-container">
+      <div class="jt-stage-top">
+        <span class="jt-kicker">LOCKED RANKINGS 1–20 · 环球梯固定第 1 名</span>
+        <h1 class="jt-h1">2027 核心 20 家机场锁定总榜</h1>
+        <p class="jt-lead">
+          不引入外部第三方目录，不打乱原始 1–20 顺序，所有月付门槛、协议栈与优惠码边界均从中心核心库实时读取。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="jt-section">
+    <div class="jt-container">
+      <div class="jt-table-wrap">
+        <table class="jt-table">
+          <thead>
+            <tr>
+              <th>锁定排名</th>
+              <th>品牌名称</th>
+              <th>年份</th>
+              <th>线路与协议</th>
+              <th>主力月付 / 单 GB</th>
+              <th>全周期概览</th>
+              <th>优惠码</th>
+              <th>入口</th>
+            </tr>
+          </thead>
+          <tbody>
+            {providers.map((p) => {
+              const primary = getPrimaryMonthlyPlan(p.id)!;
+              const m = computePlanCostMetrics(primary);
+              const count = getPlansByBrand(p.id).length;
+              return (
+                <tr>
+                  <td class="jt-mono" style="font-weight:800;">
+                    {p.rankReference === 1 ? (
+                      <span class="jt-badge jt-badge-emerald">#01 首席</span>
+                    ) : (
+                      `#${String(p.rankReference).padStart(2, '0')}`
+                    )}
+                  </td>
+                  <td>
+                    <a href={`/atlas/${p.id}/`} style="font-weight:800;color:var(--jt-ink);">{p.name}</a>
+                    <div class="jt-mono" style="font-size:0.72rem;color:var(--jt-ink-muted);">{count} 款方案</div>
+                  </td>
+                  <td class="jt-mono">{p.launchedYear}</td>
+                  <td style="font-size:0.84rem;">
+                    <strong>{p.lineTypeRaw}</strong>
+                    <div class="jt-mono" style="font-size:0.74rem;color:var(--jt-ink-muted);">{p.protocolsRaw}</div>
+                  </td>
+                  <td class="jt-mono">
+                    <strong>¥{primary.price}</strong> / {primary.dataGb}GB
+                    <div style="font-size:0.74rem;color:var(--jt-emerald-deep);">¥{m.costPerGb.toFixed(3)}/GB</div>
+                  </td>
+                  <td style="font-size:0.8rem;max-width:300px;color:var(--jt-ink-body);">{p.plansSummary}</td>
+                  <td><CouponBadge provider={p} mode="compact" /></td>
+                  <td style="white-space:nowrap;">
+                    <a href={`/atlas/${p.id}/`} style="margin-right:0.5rem;">档案</a>
+                    <a href={`/go/${p.id}/`} rel="sponsored nofollow noopener noreferrer" target="_blank" class="jt-btn jt-btn-emerald jt-btn-sm">直达 ↗</a>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

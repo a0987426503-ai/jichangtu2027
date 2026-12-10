@@ -1,0 +1,23 @@
+# Build & framework artifacts
+dist/
+.astro/
+node_modules/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Internal planning, audit reports, screenshots & temp files
+planning/
+qa-screenshots/
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.log
+*.bak
+*.tmp
+.DS_Store
+Thumbs.db
+.vscode/

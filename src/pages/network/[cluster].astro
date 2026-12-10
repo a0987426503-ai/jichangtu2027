@@ -1,0 +1,49 @@
+---
+import TopicHubView from '@/components/TopicHubView.astro';
+
+export function getStaticPaths() {
+  const clusters = [
+    {
+      slug: 'bgp-lines',
+      title: 'IEPL/IPLC 专线与 BGP 三网回程｜ASN 核验与海缆拓扑 - 机场图',
+      description: '图解 IEPL 二层透传与公网中转差别，解读电信 CN2 GIA、联通 9929、移动 CMIN2 及 bgp.tools 验证节点归属。',
+      kicker: 'LINES & BGP · 专线经济学与 ASN 归属',
+      h1: 'IEPL/IPLC 物理专线与 BGP 多线路由图谱',
+      lead: '厘清跨网晚高峰拥塞本质与原生 IP、广播 IP、住宅家宽 ASN 差异。',
+      diagramIds: ['DIAG-23', 'DIAG-24'],
+    },
+    {
+      slug: 'dns-ipv6',
+      title: '加密 DNS（DoQ/DoH）、Fake-IP 与 IPv6 防泄漏工程 - 机场图',
+      description: '使用 kdig 测试 DoQ/ECS、部署 SmartDNS + Mihomo 双级缓存，并解决 Chrome ECH 与 IPv6 AAAA 泄漏问题。',
+      kicker: 'DNS & IPV6 · DoQ 实测、SmartDNS 与双栈防漏',
+      h1: '加密 DNS 架构与 IPv6 双栈防泄漏指南',
+      lead: '兼顾国内 CDN 就近极速解析与海外防污染加密查询。',
+      diagramIds: ['DIAG-25', 'DIAG-26', 'DIAG-27'],
+    },
+    {
+      slug: 'diagnostics',
+      title: '网络路由诊断实验室｜mtr --tcp 假丢包、BDP 带宽与 PMTU - 机场图',
+      description: '用 mtr --tcp -P 443 辨别 ICMP 限速假丢包，以 BDP 公式理解单线程上限并修复 PPPoE MTU 黑洞。',
+      kicker: 'DIAGNOSTICS LAB · 路由追踪与吞吐物理极限',
+      h1: '跨境网络路由追踪与传输性能诊断实验室',
+      lead: '不靠玄学测速截图，用科学工程指标定位真实瓶颈。',
+      diagramIds: ['DIAG-23', 'DIAG-29'],
+    },
+  ];
+  return clusters.map((c) => ({ params: { cluster: c.slug }, props: { meta: c } }));
+}
+
+const { meta } = Astro.props;
+---
+<TopicHubView
+  title={meta.title}
+  description={meta.description}
+  path={`/network/${meta.slug}/`}
+  kicker={meta.kicker}
+  h1={meta.h1}
+  lead={meta.lead}
+  clusterIds={['C5']}
+  diagramIds={meta.diagramIds}
+  parentTrail={[{ name: '首页', path: '/' }, { name: '线路与 DNS', path: '/network/' }]}
+/>

@@ -1,0 +1,76 @@
+---
+import type { CoreProvider } from '@/types/core';
+
+interface Props {
+  provider: CoreProvider;
+  mode?: 'compact' | 'detail';
+}
+
+const { provider, mode = 'compact' } = Astro.props;
+const isPendingCheckout = provider.discountVerificationStatus === 'recorded_pending_checkout';
+const isSnapshot = provider.discountVerificationStatus === 'snapshot_recorded';
+---
+{provider.discountCode ? (
+  mode === 'compact' ? (
+    <span style="display:inline-flex;align-items:center;gap:0.35rem;flex-wrap:wrap;">
+      <button
+        type="button"
+        class={`jt-badge jt-mono jt-copy-btn ${isPendingCheckout ? 'jt-badge-ochre' : 'jt-badge-emerald'}`}
+        data-copy={provider.discountCode}
+        title="点击复制优惠码"
+        style="cursor:pointer;"
+      >
+        {provider.discountCode}
+        <span style="font-size:0.68rem;opacity:0.85;">复制</span>
+      </button>
+      {isPendingCheckout && (
+        <span class="jt-badge jt-badge-ochre" style="font-size:0.7rem;">
+          {provider.discountBenefit} · 结算页应用核销
+        </span>
+      )}
+      {isSnapshot && (
+        <span style="font-size:0.72rem;color:var(--jt-ink-muted);">快照收录</span>
+      )}
+    </span>
+  ) : (
+    <div
+      class={`jt-callout ${isPendingCheckout ? 'is-warn' : ''}`}
+      style="margin:0;"
+    >
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.6rem;">
+        <div>
+          <span class={`jt-badge ${isPendingCheckout ? 'jt-badge-ochre' : 'jt-badge-emerald'}`}>
+            {provider.discountStatusLabel}
+          </span>
+          <div style="margin-top:0.4rem;display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+            <strong style="font-size:0.95rem;">优惠码：</strong>
+            <code
+              class="jt-mono"
+              style="padding:0.2rem 0.55rem;background:#FFFFFF;border:1px solid var(--jt-line-mid);border-radius:4px;font-weight:800;font-size:0.95rem;"
+            >
+              {provider.discountCode}
+            </code>
+            <button
+              type="button"
+              class="jt-btn jt-btn-outline jt-btn-sm jt-copy-btn"
+              data-copy={provider.discountCode}
+            >
+              复制优惠码
+            </button>
+          </div>
+        </div>
+        <div class="jt-mono" style="font-size:0.78rem;color:var(--jt-ink-muted);">
+          核对日期：{provider.discountVerifiedAt}
+        </div>
+      </div>
+      <div style="margin-top:0.55rem;font-size:0.84rem;color:var(--jt-ink-body);display:grid;gap:0.25rem;">
+        <div><strong>优惠力度：</strong>{provider.discountBenefit}</div>
+        <div><strong>适用条件：</strong>{provider.discountEligibility}</div>
+        <div><strong>有效边界：</strong>{provider.discountValidUntil}</div>
+        <div><strong>资料来源：</strong>{provider.discountSource}</div>
+      </div>
+    </div>
+  )
+) : (
+  <span class="jt-badge" style="color:var(--jt-ink-muted);">无优惠码 · 公开定价直购</span>
+)}

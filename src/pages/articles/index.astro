@@ -1,0 +1,127 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getArticleRegistry, getPublishedArticles } from '@/lib/articles';
+import { buildBreadcrumbSchema } from '@/lib/seo';
+
+const registry = getArticleRegistry();
+const published = getPublishedArticles();
+const pillarHighlights = published.slice(0, 22);
+const publishedDiagramById = new Map(published.map((a) => [a.id, a.diagramId]));
+
+const clusters = [
+  { id: 'all', name: `全部 (${registry.length})` },
+  { id: 'C1', name: 'C1 核心选型与精算 (28)' },
+  { id: 'C2', name: 'C2 桌面与移动端 (42)' },
+  { id: 'C3', name: 'C3 软路由/HomeLab (30)' },
+  { id: 'C4', name: 'C4 内核与前沿协议 (45)' },
+  { id: 'C5', name: 'C5 DNS与BGP诊断 (30)' },
+  { id: 'C6', name: 'C6 AI开发与安全 (45)' },
+  { id: 'C7', name: 'C7 报错树与百科 (30)' },
+];
+
+const schemas = [
+  buildBreadcrumbSchema([
+    { name: '首页', path: '/' },
+    { name: '250 篇全站文章目录', path: '/articles/' },
+  ]),
+];
+---
+<BaseLayout
+  seo={{
+    title: '全站文章目录与 250 篇原创知识索引｜四线地铁图谱 - 机场图',
+    description: '集中展示机场图 250 篇全站已发布原创文章、36 张 SVG 图表编号与 22 篇核心支柱长文直达入口。',
+    path: '/articles/',
+    schemas,
+  }}
+>
+  <section class="jt-stage" style="padding:1.75rem 0;">
+    <div class="jt-container">
+      <div class="jt-stage-top">
+        <span class="jt-kicker">250 ORIGINAL ARTICLES · 主题零复用历史博客</span>
+        <h1 class="jt-h1">全站 250 篇原创知识图谱总目录（全量已发布）</h1>
+        <p class="jt-lead">
+          全站 {published.length} / {registry.length} 篇技术教程与百科已全部建成上线（含首批 22 篇核心支柱长文 + 228 篇全栈专文，零空壳占位页），每篇锁定独立关键词、可解析配置与配图规范。
+        </p>
+        <div class="jt-filter-pills" id="jtArtFilters">
+          {clusters.map((cl, i) => (
+            <button type="button" class={`jt-pill ${i === 0 ? 'is-active' : ''}`} data-acluster={cl.id}>
+              {cl.name}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="jt-section">
+    <div class="jt-container">
+      <h2 style="font-size:1.25rem;margin-bottom:0.85rem;">核心支柱长文导读（首批 {pillarHighlights.length} 篇旗舰指南 · 下方总表可直达全部 {published.length} 篇）</h2>
+      <div class="jt-grid-3" style="margin-bottom:2rem;">
+        {pillarHighlights.map((art) => (
+          <a href={`/articles/${art.slug}/`} class="jt-card" style="display:block;color:inherit;text-decoration:none;">
+            <span class="jt-badge jt-badge-emerald jt-mono">{art.id} · {art.diagramId}</span>
+            <h3 style="font-size:1rem;margin:0.45rem 0 0.3rem;color:var(--jt-ink);">{art.title}</h3>
+            <p style="margin:0;font-size:0.82rem;color:var(--jt-ink-muted);">{art.summary}</p>
+          </a>
+        ))}
+      </div>
+
+      <h2 style="font-size:1.25rem;margin-bottom:0.85rem;">全量 250 篇选题编目总表（ART-001 至 ART-250）</h2>
+      <div class="jt-table-wrap">
+        <table class="jt-table" id="jtRegistryTable">
+          <thead>
+            <tr>
+              <th>编号</th>
+              <th>所属集群</th>
+              <th>原创标题</th>
+              <th>主关键词</th>
+              <th>配图</th>
+              <th>发布状态</th>
+            </tr>
+          </thead>
+          <tbody>
+            {registry.map((item) => (
+              <tr data-cluster={item.clusterId}>
+                <td class="jt-mono" style="font-weight:700;">{item.id}</td>
+                <td class="jt-mono" style="font-size:0.78rem;">{item.clusterId}</td>
+                <td>
+                  {item.published ? (
+                    <a href={`/articles/${item.slug}/`} style="font-weight:700;">{item.title}</a>
+                  ) : (
+                    <span>{item.title}</span>
+                  )}
+                </td>
+                <td class="jt-mono" style="font-size:0.78rem;">{item.primaryKeyword}</td>
+                <td class="jt-mono" style="font-size:0.78rem;">{publishedDiagramById.get(item.id) || item.diagramId}</td>
+                <td>
+                  {item.published ? (
+                    <a href={`/articles/${item.slug}/`} class="jt-badge jt-badge-emerald">已发布</a>
+                  ) : (
+                    <span class="jt-badge">已编目</span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var btns = document.querySelectorAll('#jtArtFilters [data-acluster]');
+      var rows = document.querySelectorAll('#jtRegistryTable tbody tr');
+      btns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          btns.forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          var cl = btn.getAttribute('data-acluster');
+          rows.forEach(function (tr) {
+            tr.style.display = cl === 'all' || tr.getAttribute('data-cluster') === cl ? '' : 'none';
+          });
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

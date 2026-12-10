@@ -1,0 +1,188 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import {
+  computePlanCostMetrics,
+  getCoreProviders,
+  getPlansByBrand,
+  getPrimaryMonthlyPlan,
+} from '@/lib/core-guard';
+import { buildBreadcrumbSchema } from '@/lib/seo';
+
+const providers = getCoreProviders();
+const comparePayload = providers.map((p) => {
+  const primary = getPrimaryMonthlyPlan(p.id)!;
+  const metrics = computePlanCostMetrics(primary);
+  const plans = getPlansByBrand(p.id);
+  const annual = plans.find((x) => x.period === 'year');
+  const onetime = plans.find((x) => x.period === 'one_time');
+  return {
+    id: p.id,
+    rank: p.rankReference,
+    name: p.name,
+    year: p.launchedYear,
+    lineType: p.lineTypeRaw,
+    protocols: p.protocolsRaw,
+    primaryText: `¥${primary.price}/${primary.dataGb}GB (¥${metrics.costPerGb.toFixed(3)}/GB)`,
+    annualText: annual
+      ? `¥${annual.price}/年 (${annual.dataGb}GB${annual.dataPeriod === 'annual_total' ? '整年总量⚠️' : '/月重置'})`
+      : '暂无独立年付',
+    onetimeText: onetime ? `¥${onetime.price} / ${onetime.dataGb}GB 起 (不限时)` : '无一次性包',
+    couponText: p.discountCode
+      ? `${p.discountCode}${p.discountBenefit ? '（' + p.discountBenefit + '）' : ''} · ${p.discountStatusLabel}`
+      : '无官方优惠码 · 公开定价直购',
+    shanyueNote: p.id === 'shanyue' ? '全IPLC · 全节点1×倍率 · 晚高峰不限速' : '以官网实时规则为准',
+  };
+});
+
+const schemas = [
+  buildBreadcrumbSchema([
+    { name: '首页', path: '/' },
+    { name: '多品牌矩阵对比', path: '/compare/' },
+  ]),
+];
+---
+<BaseLayout
+  seo={{
+    title: '多品牌矩阵对比｜核心20家套餐、周期与优惠码横评 - 机场图',
+    description: '自由选取核心 20 家中的任意三款机场进行并排对比，直观比对月付单 GB、年付月重置 vs 整年总量、一次性不限时包与优惠码证据边界。',
+    path: '/compare/',
+    schemas,
+  }}
+>
+  <section class="jt-stage" style="padding:1.75rem 0;">
+    <div class="jt-container">
+      <div class="jt-stage-top">
+        <span class="jt-kicker">SIDE-BY-SIDE MATRIX · 核心 20 家任意三栏比对</span>
+        <h1 class="jt-h1">多品牌套餐、周期口径与优惠边界并行对比器</h1>
+        <p class="jt-lead">自由切换 3 栏对比位（默认对比 #1 环球梯、#8 光速云含 AMM 与 #11 闪跃 4 档 1× 方案）。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="jt-section">
+    <div class="jt-container">
+      <div class="jt-grid-3" style="margin-bottom:1.15rem;">
+        <div>
+          <label for="cmpA" style="font-size:0.82rem;font-weight:700;display:block;margin-bottom:0.3rem;">对比栏 A</label>
+          <select id="cmpA" class="jt-select">
+            {comparePayload.map((item) => (
+              <option value={item.id} selected={item.id === 'huanqiuti'}>#{item.rank} {item.name}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label for="cmpB" style="font-size:0.82rem;font-weight:700;display:block;margin-bottom:0.3rem;">对比栏 B</label>
+          <select id="cmpB" class="jt-select">
+            {comparePayload.map((item) => (
+              <option value={item.id} selected={item.id === 'guangsuyun'}>#{item.rank} {item.name}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label for="cmpC" style="font-size:0.82rem;font-weight:700;display:block;margin-bottom:0.3rem;">对比栏 C</label>
+          <select id="cmpC" class="jt-select">
+            {comparePayload.map((item) => (
+              <option value={item.id} selected={item.id === 'shanyue'}>#{item.rank} {item.name}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      <div class="jt-table-wrap">
+        <table class="jt-table" id="jtCompareTable">
+          <thead>
+            <tr>
+              <th style="width:160px;">对比维度</th>
+              <th id="thA">#1 环球梯</th>
+              <th id="thB">#8 光速云</th>
+              <th id="thC">#11 闪跃</th>
+            </tr>
+          </thead>
+          <tbody id="jtCompareBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline define:vars={{ payload: comparePayload }}>
+    (function () {
+      var selA = document.getElementById('cmpA');
+      var selB = document.getElementById('cmpB');
+      var selC = document.getElementById('cmpC');
+      var thA = document.getElementById('thA');
+      var thB = document.getElementById('thB');
+      var thC = document.getElementById('thC');
+      var tbody = document.getElementById('jtCompareBody');
+
+      function getBrand(id) {
+        return payload.find(function (x) { return x.id === id; }) || payload[0];
+      }
+
+      function render() {
+        var a = getBrand(selA.value);
+        var b = getBrand(selB.value);
+        var c = getBrand(selC.value);
+        thA.textContent = '#' + a.rank + ' ' + a.name;
+        thB.textContent = '#' + b.rank + ' ' + b.name;
+        thC.textContent = '#' + c.rank + ' ' + c.name;
+
+        var rows = [
+          ['上线档案年份', a.year + '年', b.year + '年', c.year + '年'],
+          ['传输线路与协议', a.lineType + ' · ' + a.protocols, b.lineType + ' · ' + b.protocols, c.lineType + ' · ' + c.protocols],
+          ['主力月付 / 单GB', a.primaryText, b.primaryText, c.primaryText],
+          ['年付套餐与口径', a.annualText, b.annualText, c.annualText],
+          ['一次性不限时包', a.onetimeText, b.onetimeText, c.onetimeText],
+          ['倍率与官方标注', a.shanyueNote, b.shanyueNote, c.shanyueNote],
+          ['优惠码与核实状态', a.couponText, b.couponText, c.couponText],
+        ];
+
+        tbody.innerHTML = '';
+        rows.forEach(function (r) {
+          var tr = document.createElement('tr');
+          r.forEach(function (cell, idx) {
+            var td = document.createElement('td');
+            if (idx === 0) {
+              var st = document.createElement('strong');
+              st.textContent = cell;
+              td.appendChild(st);
+            } else {
+              td.textContent = cell;
+            }
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+
+        var actionTr = document.createElement('tr');
+        var labelTd = document.createElement('td');
+        var labelStrong = document.createElement('strong');
+        labelStrong.textContent = '站内档案与通道';
+        labelTd.appendChild(labelStrong);
+        actionTr.appendChild(labelTd);
+
+        [a, b, c].forEach(function (x) {
+          var td = document.createElement('td');
+          var detailLink = document.createElement('a');
+          detailLink.setAttribute('href', '/atlas/' + x.id + '/');
+          detailLink.style.marginRight = '8px';
+          detailLink.textContent = '详情';
+
+          var goLink = document.createElement('a');
+          goLink.setAttribute('href', '/go/' + x.id + '/');
+          goLink.setAttribute('rel', 'sponsored nofollow noopener noreferrer');
+          goLink.setAttribute('target', '_blank');
+          goLink.className = 'jt-btn jt-btn-emerald jt-btn-sm';
+          goLink.textContent = '直达 ↗';
+
+          td.appendChild(detailLink);
+          td.appendChild(goLink);
+          actionTr.appendChild(td);
+        });
+        tbody.appendChild(actionTr);
+      }
+
+      [selA, selB, selC].forEach(function (el) { el.addEventListener('change', render); });
+      render();
+    })();
+  </script>
+</BaseLayout>

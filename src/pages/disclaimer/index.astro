@@ -1,0 +1,45 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { buildBreadcrumbSchema } from '@/lib/seo';
+
+const schemas = [
+  buildBreadcrumbSchema([
+    { name: '首页', path: '/' },
+    { name: '免责声明与推广披露', path: '/disclaimer/' },
+  ]),
+];
+---
+<BaseLayout
+  seo={{
+    title: '免责声明与推广链接披露｜机场图',
+    description: '机场图推广链接（/go/[brandId]/）合规披露、价格时效说明及网络安全合规使用声明。',
+    path: '/disclaimer/',
+    schemas,
+  }}
+>
+  <section class="jt-stage" style="padding:1.75rem 0;">
+    <div class="jt-container">
+      <div class="jt-stage-top">
+        <span class="jt-kicker">DISCLOSURE & DISCLAIMER</span>
+        <h1 class="jt-h1">免责声明与推广披露</h1>
+      </div>
+    </div>
+  </section>
+
+  <section class="jt-section">
+    <div class="jt-container" style="max-width:860px;display:grid;gap:1rem;">
+      <div class="jt-card">
+        <h2 style="font-size:1.12rem;margin-bottom:0.45rem;">推广链接（Affiliate）合规披露</h2>
+        <p style="margin:0;font-size:0.9rem;">
+          本站收录的 20 家核心机场站外链接均通过 <code>/go/[brandId]/</code> 网关统一标注 <code>rel="sponsored nofollow noopener noreferrer"</code>，如用户通过相关通道注册消费，本站可能获得推广分成，用于支持本站技术文档与免费图表工具维护，但不影响任何排名顺序或客观口径披露。
+        </p>
+      </div>
+      <div class="jt-card">
+        <h2 style="font-size:1.12rem;margin-bottom:0.45rem;">资料时效与合法合规边界</h2>
+        <p style="margin:0;font-size:0.9rem;">
+          所有套餐价格、流量配额、优惠码适用范围及并发规则均以各服务商官网结算页面当期实时展示为准。本站所载网络配置与安全教程仅供合法科研检索、跨境软件开发与个人网络隐私学习参考，请遵守所在地法律法规。
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

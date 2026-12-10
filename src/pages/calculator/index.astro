@@ -1,0 +1,173 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DiagramSvg from '@/components/DiagramSvg.astro';
+import {
+  computePlanCostMetrics,
+  formatPeriodBadge,
+  getCorePlans,
+  getCoreProviders,
+} from '@/lib/core-guard';
+import { buildBreadcrumbSchema } from '@/lib/seo';
+
+const providers = getCoreProviders();
+const plans = getCorePlans();
+const providerMap = new Map(providers.map((p) => [p.id, p]));
+
+const enrichedPlans = plans.map((pl) => {
+  const p = providerMap.get(pl.brandId)!;
+  return {
+    plan: pl,
+    provider: p,
+    metrics: computePlanCostMetrics(pl, 1),
+  };
+});
+
+const schemas = [
+  buildBreadcrumbSchema([
+    { name: '首页', path: '/' },
+    { name: '单 GB 与倍率算价器', path: '/calculator/' },
+  ]),
+];
+---
+<BaseLayout
+  seo={{
+    title: '机场单 GB 与倍率算价器｜61款官方套餐真实成本核算 - 机场图',
+    description: '支持按节点倍率（0.5×–3×）实时重算全部 61 款核心套餐单 GB 成本，高亮区分月重置、整年总量（annual_total）与一次性流量包。',
+    path: '/calculator/',
+    schemas,
+  }}
+>
+  <section class="jt-stage" style="padding:1.75rem 0;">
+    <div class="jt-container">
+      <div class="jt-stage-top">
+        <span class="jt-kicker">61 OFFICIAL PLANS CALCULATOR · 透明算账工具</span>
+        <h1 class="jt-h1">单 GB 真实成本与节点倍率交互算价器</h1>
+        <p class="jt-lead">
+          一键切换全局倍率模拟（闪跃 4 档锁定 1× 倍率），自动区分每月重置、整年总量（灵动云/暮光）与快狸 30GB 下限口径。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="jt-section">
+    <div class="jt-container">
+      <div class="jt-card" style="margin-bottom:1.25rem;display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;">
+        <div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;">
+          <label for="jtMultSelect" style="font-weight:800;">模拟全站倍率系数（闪跃保持 1×）：</label>
+          <select id="jtMultSelect" class="jt-select" style="width:auto;">
+            <option value="1">1× 标准基准倍率</option>
+            <option value="1.5">1.5× 中高倍率模拟</option>
+            <option value="2">2× 专线双倍扣费模拟</option>
+            <option value="0.5">0.5× 省流半倍模拟</option>
+          </select>
+        </div>
+        <div class="jt-filter-pills" id="jtCalcPeriodFilters">
+          <button type="button" class="jt-pill is-active" data-pfilter="all">全部 61 档</button>
+          <button type="button" class="jt-pill" data-pfilter="month">月付方案</button>
+          <button type="button" class="jt-pill" data-pfilter="year">年付方案</button>
+          <button type="button" class="jt-pill" data-pfilter="one_time">一次性不限时</button>
+        </div>
+      </div>
+
+      <DiagramSvg diagramId="DIAG-02" />
+
+      <div class="jt-table-wrap" style="margin-top:1.15rem;">
+        <table class="jt-table" id="jtAllPlansTable">
+          <thead>
+            <tr>
+              <th>品牌 (#排名)</th>
+              <th>套餐名称</th>
+              <th>周期与口径</th>
+              <th>官方标价</th>
+              <th>标称流量</th>
+              <th>模拟有效流量</th>
+              <th>真实单 GB</th>
+              <th>入口</th>
+            </tr>
+          </thead>
+          <tbody>
+            {enrichedPlans.map(({ plan, provider, metrics }) => (
+              <tr
+                data-period={plan.period}
+                data-price={plan.price}
+                data-gb={plan.dataGb}
+                data-dataperiod={plan.dataPeriod}
+                data-brand={provider.id}
+              >
+                <td>
+                  <a href={`/atlas/${provider.id}/`} style="font-weight:700;">
+                    #{provider.rankReference} {provider.name}
+                  </a>
+                </td>
+                <td>
+                  <strong>{plan.name}</strong>
+                  {plan.note && <div style="font-size:0.74rem;color:var(--jt-ink-muted);">{plan.note}</div>}
+                </td>
+                <td>
+                  <span class={`jt-badge ${metrics.isAnnualTotalTrap ? 'jt-badge-ochre' : 'jt-badge-emerald'}`}>
+                    {formatPeriodBadge(plan)}
+                  </span>
+                </td>
+                <td class="jt-mono" style="font-weight:800;">¥{plan.price}</td>
+                <td class="jt-mono">{plan.dataGb}GB</td>
+                <td class="jt-mono jt-eff-cell">
+                  {metrics.effectiveTotalGb.toFixed(1)}GB
+                </td>
+                <td class="jt-mono jt-unit-cell" style="font-weight:800;color:var(--jt-emerald-deep);">
+                  ¥{metrics.costPerGb.toFixed(3)}/GB
+                </td>
+                <td>
+                  <a href={`/go/${provider.id}/`} rel="sponsored nofollow noopener noreferrer" target="_blank" class="jt-btn jt-btn-emerald jt-btn-sm">
+                    直达 ↗
+                  </a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var multSelect = document.getElementById('jtMultSelect');
+      var rows = document.querySelectorAll('#jtAllPlansTable tbody tr');
+      var periodBtns = document.querySelectorAll('#jtCalcPeriodFilters [data-pfilter]');
+
+      function updateMultiplier() {
+        var mult = Number(multSelect?.value || '1');
+        rows.forEach(function (tr) {
+          var brand = tr.getAttribute('data-brand');
+          var effMult = brand === 'shanyue' ? 1 : mult;
+          var price = Number(tr.getAttribute('data-price') || '0');
+          var gb = Number(tr.getAttribute('data-gb') || '1');
+          var period = tr.getAttribute('data-period');
+          var dp = tr.getAttribute('data-dataperiod');
+
+          var totalRaw = period === 'year' && dp === 'monthly_reset' ? gb * 12 : gb;
+          var effTotal = totalRaw / effMult;
+          var unit = price / effTotal;
+
+          var effCell = tr.querySelector('.jt-eff-cell');
+          var unitCell = tr.querySelector('.jt-unit-cell');
+          if (effCell) effCell.textContent = effTotal.toFixed(1) + 'GB' + (brand === 'shanyue' && mult !== 1 ? ' (1×锁定)' : '');
+          if (unitCell) unitCell.textContent = '¥' + unit.toFixed(3) + '/GB';
+        });
+      }
+
+      if (multSelect) multSelect.addEventListener('change', updateMultiplier);
+
+      periodBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          periodBtns.forEach(function (b) { b.classList.remove('is-active'); });
+          btn.classList.add('is-active');
+          var mode = btn.getAttribute('data-pfilter');
+          rows.forEach(function (tr) {
+            tr.style.display = mode === 'all' || tr.getAttribute('data-period') === mode ? '' : 'none';
+          });
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

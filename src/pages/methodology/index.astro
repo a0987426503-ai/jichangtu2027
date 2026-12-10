@@ -1,0 +1,55 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { buildBreadcrumbSchema } from '@/lib/seo';
+
+const schemas = [
+  buildBreadcrumbSchema([
+    { name: '首页', path: '/' },
+    { name: '公开资料收录方法论', path: '/methodology/' },
+  ]),
+];
+---
+<BaseLayout
+  seo={{
+    title: '公开资料收录方法论与数据保护规范｜机场图',
+    description: '公开说明机场图（jichangtu2027.top）核心 20 家锁定原则、单 GB 算价口径、优惠码三态证据边界与零虚假测速铁律。',
+    path: '/methodology/',
+    schemas,
+  }}
+>
+  <section class="jt-stage" style="padding:1.75rem 0;">
+    <div class="jt-container">
+      <div class="jt-stage-top">
+        <span class="jt-kicker">METHODOLOGY & TRANSPARENCY</span>
+        <h1 class="jt-h1">机场图公开资料收录方法论与真实边界说明</h1>
+      </div>
+    </div>
+  </section>
+
+  <section class="jt-section">
+    <div class="jt-container" style="max-width:880px;display:grid;gap:1.1rem;">
+      <div class="jt-card">
+        <h2 style="font-size:1.15rem;margin-bottom:0.5rem;">1. 核心 20 家数据锁定与 SHA-256 指纹保护</h2>
+        <p style="margin:0;font-size:0.9rem;">
+          机场图仅围绕自有核心 20 家品牌与 61 条官方套餐建档，严格锁定 1–20 排名（#1 环球梯，#11 闪跃 4 档截图锁定套餐）。所有核心 JSON 文件均受 SHA-256 构建期指纹锁校验，绝不引入任何外部第三方品牌或已剔除候选品牌。
+        </p>
+      </div>
+
+      <div class="jt-card">
+        <h2 style="font-size:1.15rem;margin-bottom:0.5rem;">2. 单 GB 精算与特殊口径处理</h2>
+        <ul style="margin:0;padding-left:1.2rem;font-size:0.9rem;display:grid;gap:0.4rem;">
+          <li><strong>每月重置 vs 整年总量</strong>：灵动云（¥99/70GB 年）与暮光加速（¥109/70GB 年）显式标记为 <code>annual_total</code>（整年总量），单 GB 严格按全年总价除以 70GB 核算。</li>
+          <li><strong>区间配额下限</strong>：快狸官方标称「30~50GB/月」，全站统一按保守下限 30GB 计算成本，避免偏乐观估算。</li>
+          <li><strong>节点倍率透明度</strong>：仅闪跃 4 款官方截图套餐明确记载「所有节点 1× 倍率」，其余 19 家在结构化数据库未收录逐节点倍率，统一以 1× 为基准并支持算价器手动模拟调整。</li>
+        </ul>
+      </div>
+
+      <div class="jt-card">
+        <h2 style="font-size:1.15rem;margin-bottom:0.5rem;">3. 优惠码三态证据边界与零伪造测速</h2>
+        <p style="margin:0;font-size:0.9rem;">
+          光速云优惠码 <code>AMM</code>（新人注册 8 折）因尚无官网公告或实单核销凭据，如实标注「补充资料已收录 · 需官网结算页核销确认」；12 家历史快照码标注来源为快照收录；7 家无码品牌置为公开定价直购。全站绝不编造任何晚高峰测速截图或延迟跑分。
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

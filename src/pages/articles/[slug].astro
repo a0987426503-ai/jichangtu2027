@@ -1,0 +1,215 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DiagramSvg from '@/components/DiagramSvg.astro';
+import { getCoreProviders } from '@/lib/core-guard';
+import { getPublishedArticles } from '@/lib/articles';
+import { buildBreadcrumbSchema, buildFaqSchema } from '@/lib/seo';
+import type { PillarArticle } from '@/data/articles/pillars-part1';
+
+export function getStaticPaths() {
+  return getPublishedArticles().map((article) => ({
+    params: { slug: article.slug },
+    props: { article },
+  }));
+}
+
+interface Props {
+  article: PillarArticle;
+}
+
+const { article } = Astro.props;
+const allArticles = getPublishedArticles();
+const idx = allArticles.findIndex((a) => a.slug === article.slug);
+const prev = idx > 0 ? allArticles[idx - 1] : null;
+const next = idx >= 0 && idx < allArticles.length - 1 ? allArticles[idx + 1] : null;
+
+const providers = getCoreProviders();
+const relatedBrands = providers.filter((p) => article.relatedBrandIds.includes(p.id));
+
+const schemas: Record<string, unknown>[] = [
+  buildBreadcrumbSchema([
+    { name: '首页', path: '/' },
+    { name: '文章目录', path: '/articles/' },
+    { name: article.title, path: `/articles/${article.slug}/` },
+  ]),
+  {
+    '@type': 'TechArticle',
+    headline: article.title,
+    description: article.summary,
+    dateModified: article.updatedAt,
+    keywords: article.primaryKeyword,
+  },
+];
+function trimSeoText(text: string, maxLen: number): string {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= maxLen) return clean;
+  const cut = clean.slice(0, maxLen - 1);
+  const stop = Math.max(cut.lastIndexOf('。'), cut.lastIndexOf('；'), cut.lastIndexOf('，'), cut.lastIndexOf(' '));
+  return (stop >= Math.floor(maxLen * 0.55) ? cut.slice(0, stop) : cut).trim() + '…';
+}
+
+const seoTitleBase = article.title.length > 58 ? trimSeoText(article.title, 58) : article.title;
+const seoTitle = seoTitleBase.length <= 63 ? `${seoTitleBase}｜机场图` : seoTitleBase;
+const seoDescription = trimSeoText(article.summary, 160);
+
+const faqSchema = buildFaqSchema(article.faqs);
+if (faqSchema) schemas.push(faqSchema);
+---
+<BaseLayout
+  seo={{
+    title: seoTitle,
+    description: seoDescription,
+    path: `/articles/${article.slug}/`,
+    ogType: 'article',
+    updatedAt: article.updatedAt,
+    schemas,
+  }}
+>
+  <section class="jt-stage" style="padding:1.6rem 0;">
+    <div class="jt-container">
+      <div style="display:flex;flex-wrap:wrap;gap:0.45rem;margin-bottom:0.5rem;">
+        <span class="jt-badge jt-badge-emerald jt-mono">{article.id}</span>
+        <span class="jt-badge jt-badge-cerulean jt-mono">{article.diagramId}</span>
+        <span class="jt-badge jt-mono">更新 {article.updatedAt}</span>
+        <span class="jt-badge jt-mono">约 {article.readingMinutes} 分钟阅读</span>
+      </div>
+      <h1 class="jt-h1" style="margin-bottom:0.45rem;">{article.title}</h1>
+      <p style="margin:0;color:var(--jt-ink-body);max-width:860px;font-size:0.95rem;">
+        {article.summary}
+      </p>
+    </div>
+  </section>
+
+  <section class="jt-section">
+    <div class="jt-container jt-article-shell">
+      <!-- 左侧目录导航 -->
+      <aside class="jt-toc-aside jt-card" style="position:sticky;top:5rem;">
+        <strong style="font-size:0.88rem;color:var(--jt-ink);display:block;margin-bottom:0.55rem;">本篇工程目录</strong>
+        <ul style="list-style:none;margin:0;padding:0;display:grid;gap:0.45rem;font-size:0.82rem;">
+          <li><a href="#schematic">原理拓扑图解 ({article.diagramId})</a></li>
+          {article.sections.map((sec, i) => (
+            <li><a href={`#sec-${i + 1}`}>{i + 1}. {sec.heading}</a></li>
+          ))}
+          {article.faqs.length > 0 && <li><a href="#article-faqs">本篇常见问答</a></li>}
+          <li><a href="#references">权威参考来源</a></li>
+        </ul>
+      </aside>
+
+      <!-- 中间正文区 -->
+      <article class="jt-prose">
+        <div id="schematic">
+          <DiagramSvg diagramId={article.diagramId} />
+        </div>
+
+        {article.sections.map((sec, i) => (
+          <section id={`sec-${i + 1}`}>
+            <h2>{sec.heading}</h2>
+            {sec.paragraphs.map((p) => (
+              <p>{p}</p>
+            ))}
+            {sec.bullets && (
+              <ul style="padding-left:1.25rem;display:grid;gap:0.45rem;margin-bottom:1rem;">
+                {sec.bullets.map((b) => (
+                  <li>{b}</li>
+                ))}
+              </ul>
+            )}
+            {sec.codeBlock && (
+              <div style="margin:1rem 0;">
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:0.45rem 0.8rem;background:#1E293B;color:#E2E8F0;border-radius:8px 8px 0 0;font-size:0.78rem;">
+                  <span class="jt-mono">{sec.codeBlock.title}</span>
+                  <button
+                    type="button"
+                    class="jt-badge jt-copy-btn"
+                    data-copy={sec.codeBlock.code}
+                    style="cursor:pointer;"
+                  >
+                    复制代码
+                  </button>
+                </div>
+                <pre style="margin:0;border-radius:0 0 8px 8px;"><code>{sec.codeBlock.code}</code></pre>
+              </div>
+            )}
+          </section>
+        ))}
+
+        {article.faqs.length > 0 && (
+          <section id="article-faqs">
+            <h2>相关常见问题（FAQ）</h2>
+            {article.faqs.map((f) => (
+              <details class="jt-faq-item" open>
+                <summary><span>{f.q}</span></summary>
+                <div class="jt-faq-body">{f.a}</div>
+              </details>
+            ))}
+          </section>
+        )}
+
+        <section id="references">
+          <h2>权威参考资料</h2>
+          <ul style="padding-left:1.25rem;font-size:0.86rem;display:grid;gap:0.35rem;">
+            {article.references.map((r) => (
+              <li>
+                <a href={r.url} target="_blank" rel="noopener noreferrer">{r.title}</a>
+              </li>
+            ))}
+          </ul>
+          {article.internalLinks && article.internalLinks.length > 0 && (
+            <div style="margin-top:0.85rem;padding:0.75rem 0.9rem;background:#F8FAFC;border:1px solid var(--jt-line-hair);border-radius:6px;">
+              <strong style="font-size:0.84rem;display:block;margin-bottom:0.4rem;color:var(--jt-ink);">站内延伸阅读与核验入口</strong>
+              <div style="display:flex;flex-wrap:wrap;gap:0.45rem 0.9rem;font-size:0.83rem;">
+                {article.internalLinks.map((lnk) => (
+                  <a href={lnk.href}>→ {lnk.label}</a>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+
+        <div style="margin-top:1.75rem;padding-top:1rem;border-top:1px solid var(--jt-line-mid);display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.75rem;">
+          {prev ? (
+            <a href={`/articles/${prev.slug}/`} class="jt-btn jt-btn-outline jt-btn-sm">← 上一篇：{prev.title}</a>
+          ) : (
+            <a href="/articles/" class="jt-btn jt-btn-outline jt-btn-sm">← 返回全部文章目录</a>
+          )}
+          {next && (
+            <a href={`/articles/${next.slug}/`} class="jt-btn jt-btn-outline jt-btn-sm">下一篇：{next.title} →</a>
+          )}
+        </div>
+      </article>
+
+      <!-- 右侧关联机场与工具快捷栏 -->
+      <aside style="display:flex;flex-direction:column;gap:1rem;">
+        <div class="jt-card">
+          <strong style="font-size:0.92rem;display:block;margin-bottom:0.55rem;">关联核心机场（仅限 20 家）</strong>
+          <div style="display:grid;gap:0.5rem;">
+            {relatedBrands.map((b) => (
+              <div style="padding:0.55rem;border:1px solid var(--jt-line-hair);border-radius:6px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <a href={`/atlas/${b.id}/`} style="font-weight:700;color:var(--jt-ink);">
+                    #{b.rankReference} {b.name}
+                  </a>
+                  <span class="jt-mono" style="font-size:0.78rem;color:var(--jt-emerald-deep);">¥{b.minMonthlyPrice}/月起</span>
+                </div>
+                <div style="margin-top:0.35rem;display:flex;gap:0.4rem;">
+                  <a href={`/atlas/${b.id}/`} style="font-size:0.76rem;">详情</a>
+                  <a href={`/go/${b.id}/`} rel="sponsored nofollow noopener noreferrer" target="_blank" style="font-size:0.76rem;">直达通道 ↗</a>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div class="jt-card">
+          <strong style="font-size:0.9rem;display:block;margin-bottom:0.5rem;">常用工具快捷入口</strong>
+          <div style="display:grid;gap:0.4rem;font-size:0.84rem;">
+            <a href="/calculator/">→ 单 GB 与倍率算价器</a>
+            <a href="/coupons/">→ 官方优惠台账（含 AMM）</a>
+            <a href="/diagrams/">→ 36 张 SVG 原创图库</a>
+            <a href={article.hubPath}>→ 返回所属知识专题枢纽</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>

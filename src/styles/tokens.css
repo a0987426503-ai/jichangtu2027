@@ -1,0 +1,59 @@
+/* ==========================================================================
+   机场图 (jichangtu2027.top) — 方案 A：四线地铁拓扑图谱风设计令牌
+   命名空间：--jt-* (100% 独立原生设计)
+   ========================================================================== */
+
+:root {
+  /* 1. 制图画布与工程网格 */
+  --jt-canvas: #FFFFFF;          /* 纯净制图白 */
+  --jt-grid-bg: #F5F7FA;         /* 微云灰坐标网格区 */
+  --jt-panel: #F8FAFC;           /* 折叠面板内底 */
+  --jt-ink-band: #0F172A;        /* 深玄石控制带 */
+
+  /* 2. 坐标线与结构边线 */
+  --jt-line-hair: #E2E8F0;       /* 细坐标线 */
+  --jt-line-mid: #CBD5E1;        /* 中等分隔线 */
+  --jt-line-bold: #111827;       /* 主干结构线 */
+
+  /* 3. 排印墨色 */
+  --jt-ink: #111827;             /* 站牌主墨 */
+  --jt-ink-body: #334155;        /* 正文深石板 */
+  --jt-ink-muted: #64748B;       /* 坐标刻度辅助 */
+
+  /* 4. 四线地铁语义主色 */
+  /* Line 1：专线与核心机场（松石翠） */
+  --jt-emerald: #059669;
+  --jt-emerald-deep: #047857;
+  --jt-emerald-soft: #ECFDF5;
+  --jt-emerald-ring: #A7F3D0;
+
+  /* Line 2：客户端与软路由（深紫罗兰） */
+  --jt-violet: #5B21B6;
+  --jt-violet-deep: #4C1D95;
+  --jt-violet-soft: #F5F3FF;
+  --jt-violet-ring: #DDD6FE;
+
+  /* Line 3：协议、DNS 与路由（钴青） */
+  --jt-cerulean: #0284C7;
+  --jt-cerulean-deep: #0369A1;
+  --jt-cerulean-soft: #F0F9FF;
+  --jt-cerulean-ring: #BAE6FD;
+
+  /* Line 4：资费精算、优惠与排障（暖赭橙） */
+  --jt-ochre: #EA580C;
+  --jt-ochre-deep: #C2410C;
+  --jt-ochre-soft: #FFF7ED;
+  --jt-ochre-ring: #FED7AA;
+
+  /* 5. 字体栈 */
+  --jt-font-sans: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif;
+  --jt-font-mono: "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+
+  /* 6. 几何尺寸 */
+  --jt-container: 1320px;
+  --jt-gutter: 1.5rem;
+  --jt-radius-sm: 4px;
+  --jt-radius-md: 8px;
+  --jt-radius-lg: 12px;
+  --jt-radius-pill: 999px;
+}

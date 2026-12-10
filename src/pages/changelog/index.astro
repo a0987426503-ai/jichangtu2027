@@ -1,0 +1,73 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { buildBreadcrumbSchema } from '@/lib/seo';
+
+const logs = [
+  {
+    date: '2026-12-10',
+    tag: 'TASK 04 CONTENT EXPANSION',
+    title: '全站 250 篇知识文章体系竣工 · 36 张 SVG 图库与 604 条结构化 FAQ 上线',
+    items: [
+      '保留首批 22 篇核心支柱长文完整不动，分 16 批次完成剩余 228 篇原创深度教程、配置实验室与百科词条，全站正式达成 250 / 250 篇全量发布。',
+      '新增 6 张深度工程原理 SVG（DIAG-31 RouterOS Container、DIAG-32 Chrome ECH、DIAG-33 JA3/JA4 指纹、DIAG-34 本地 Subconverter Docker、DIAG-35 AI IDE/MCP 隔离、DIAG-36 ASN/GeoIP 双维决策），全站原创图库扩充至 36 张。',
+      '增补 39 条全栈实操排障问答（覆盖 ECH、JA4、Hyper-V 端口段、PMTU、OAuth 回调等场景），全站独立 FAQ 知识库扩充至 604 条，外加文章内嵌 480+ 条场景 FAQ。',
+      '全量通过 74 个 YAML 与 52 个 JSON 真实语法解析校验、14-gram 内容去重校验以及核心 20 家品牌 SHA-256 指纹与文案边界锁定检查。',
+    ],
+  },
+  {
+    date: '2026-12-10',
+    tag: 'CORE & RELEASE',
+    title: '机场图（jichangtu2027.top）正式体系上线规划与核心库锁定',
+    items: [
+      '完成方案 A「四线地铁拓扑图谱风」（--jt-*）全新视觉系统、首页交互坐标图谱及 30 张原创 SVG 图集上线。',
+      '锁定核心 20 家品牌（#1 环球梯固定首席）与 61 条官方套餐，校验 SHA-256 指纹锁。',
+      '锁定闪跃（#11）4 款官方截图套餐与最新推广入口 https://pps123.flashleapaff.com/#/?code=bXTk7wDp。',
+      '收录光速云（#8）新人 8 折码 AMM 并严格保留「补充资料已收录 · 需官网结算页核销确认」证据边界。',
+      '发布 250 篇全新去重选题路线图、首批 22 篇深度支柱长文及 565 条唯一结构化 FAQ。',
+    ],
+  },
+];
+
+const schemas = [
+  buildBreadcrumbSchema([
+    { name: '首页', path: '/' },
+    { name: '更新日志', path: '/changelog/' },
+  ]),
+];
+---
+<BaseLayout
+  seo={{
+    title: '更新日志｜数据核查与图谱版本记录 - 机场图',
+    description: '记录机场图核心 20 家机场数据校准、36 张 SVG 原创图库上线、250 篇全量原创教程发布、604 条结构化 FAQ 审核修订与安全校验历史版本日志。',
+    path: '/changelog/',
+    schemas,
+  }}
+>
+  <section class="jt-stage" style="padding:1.75rem 0;">
+    <div class="jt-container">
+      <div class="jt-stage-top">
+        <span class="jt-kicker">CHANGELOG</span>
+        <h1 class="jt-h1">站点与核心数据更新日志</h1>
+      </div>
+    </div>
+  </section>
+
+  <section class="jt-section">
+    <div class="jt-container" style="max-width:860px;display:grid;gap:1rem;">
+      {logs.map((entry) => (
+        <article class="jt-card">
+          <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.45rem;">
+            <span class="jt-badge jt-badge-emerald jt-mono">{entry.date}</span>
+            <span class="jt-badge jt-mono">{entry.tag}</span>
+          </div>
+          <h2 style="font-size:1.15rem;margin-bottom:0.55rem;">{entry.title}</h2>
+          <ul style="margin:0;padding-left:1.25rem;font-size:0.9rem;display:grid;gap:0.35rem;">
+            {entry.items.map((it) => (
+              <li>{it}</li>
+            ))}
+          </ul>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

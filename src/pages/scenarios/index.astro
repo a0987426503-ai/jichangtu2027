@@ -1,0 +1,90 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DiagramSvg from '@/components/DiagramSvg.astro';
+import { getCorePlans, getCoreProviders } from '@/lib/core-guard';
+import { buildBreadcrumbSchema } from '@/lib/seo';
+
+const providers = getCoreProviders();
+const plans = getCorePlans();
+
+const groups = [
+  {
+    id: 'budget',
+    title: '场景 01 · 新手低门槛月付试线（≤¥20）',
+    desc: '适合首次验证本地电信/联通/移动晚高峰表现，控制试错成本在 ¥20 以内。',
+    items: providers.filter((p) => p.minMonthlyPrice <= 20),
+    diag: 'DIAG-01',
+  },
+  {
+    id: 'annual-monthly',
+    title: '场景 02 · 百元级每月重置年付保活（非整年总量）',
+    desc: '严格筛选「monthly_reset」每月自动刷新流量池的年付方案（剔除整年总量口径以避免误解）。',
+    items: providers.filter((p) =>
+      plans.some((pl) => pl.brandId === p.id && pl.period === 'year' && pl.dataPeriod === 'monthly_reset' && pl.price <= 120)
+    ),
+    diag: 'DIAG-02',
+  },
+  {
+    id: 'onetime',
+    title: '场景 03 · 一次性不限时流量包（异构容灾备线）',
+    desc: '共 6 家提供永久不过期流量包，适合与主力月付/年付搭配组网做热备。',
+    items: providers.filter((p) => plans.some((pl) => pl.brandId === p.id && pl.dataPeriod === 'lifetime_quota')),
+    diag: 'DIAG-03',
+  },
+  {
+    id: 'shanyue-native',
+    title: '场景 04 · 1×倍率全 IPLC 与官方原生 IP 解锁说明',
+    desc: '聚焦第 11 位闪跃 4 档官方截图核定方案及第 1 位环球梯综合方案。',
+    items: providers.filter((p) => p.id === 'huanqiuti' || p.id === 'shanyue'),
+    diag: 'DIAG-24',
+  },
+];
+
+const schemas = [
+  buildBreadcrumbSchema([
+    { name: '首页', path: '/' },
+    { name: '场景选型专题', path: '/scenarios/' },
+  ]),
+];
+---
+<BaseLayout
+  seo={{
+    title: '场景选型专题｜月付试线、百元年付、不限时备线与原生IP - 机场图',
+    description: '按四大实际使用场景筛选核心 20 家机场：月付入门 ≤¥20、每月重置年付、一次性不限时热备包与 IPLC 1× 倍率方案。',
+    path: '/scenarios/',
+    schemas,
+  }}
+>
+  <section class="jt-stage" style="padding:1.75rem 0;">
+    <div class="jt-container">
+      <div class="jt-stage-top">
+        <span class="jt-kicker">SCENARIO ROUTING · 仅限核心 20 家客观匹配</span>
+        <h1 class="jt-h1">按真实需求场景筛选核心机场配置方案</h1>
+        <p class="jt-lead">所有分组严格遵循核心 20 家锁定数据库，自动识别每月重置与整年总量口径差异。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="jt-section">
+    <div class="jt-container" style="display:grid;gap:1.5rem;">
+      {groups.map((grp) => (
+        <div class="jt-card">
+          <h2 style="font-size:1.2rem;margin-bottom:0.35rem;">{grp.title}</h2>
+          <p style="font-size:0.88rem;color:var(--jt-ink-muted);margin:0 0 0.85rem;">{grp.desc}</p>
+          <div style="display:flex;flex-wrap:wrap;gap:0.55rem;margin-bottom:0.85rem;">
+            {grp.items.map((p) => (
+              <a
+                href={`/atlas/${p.id}/`}
+                class="jt-badge jt-badge-emerald"
+                style="padding:0.38rem 0.72rem;font-size:0.84rem;"
+              >
+                #{p.rankReference} {p.name} · ¥{p.minMonthlyPrice}起 ({p.lineTypeRaw})
+              </a>
+            ))}
+          </div>
+          <DiagramSvg diagramId={grp.diag} />
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

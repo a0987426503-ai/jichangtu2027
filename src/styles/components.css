@@ -1,0 +1,799 @@
+/* ==========================================================================
+   机场图 (jichangtu2027.top) — 方案 A 四线地铁拓扑图谱风组件样式 (.jt-*)
+   彻底消除左右双栏首屏、四宫格与统计数字卡，以坐标图谱与水平地铁线为核心
+   ========================================================================== */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  background-color: var(--jt-canvas);
+  color: var(--jt-ink);
+  font-family: var(--jt-font-sans);
+  line-height: 1.65;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--jt-canvas);
+  color: var(--jt-ink-body);
+  overflow-x: clip;
+}
+
+h1, h2, h3, h4 {
+  margin: 0;
+  color: var(--jt-ink);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+a {
+  color: var(--jt-cerulean-deep);
+  text-decoration: none;
+}
+a:hover { text-decoration: underline; }
+
+img, svg { max-width: 100%; height: auto; }
+
+code, pre, .jt-mono {
+  font-family: var(--jt-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.jt-skip {
+  position: absolute;
+  left: -9999px;
+  top: 0.5rem;
+  z-index: 999;
+  padding: 0.5rem 0.9rem;
+  background: var(--jt-ink);
+  color: #FFFFFF;
+  font-size: 0.875rem;
+  font-weight: 700;
+  border-radius: var(--jt-radius-sm);
+}
+.jt-skip:focus { left: 1rem; }
+
+.jt-container {
+  width: 100%;
+  max-width: var(--jt-container);
+  margin-inline: auto;
+  padding-inline: var(--jt-gutter);
+}
+
+/* ---------------- 顶部坐标网格刊头与 7 项航道 ---------------- */
+.jt-header {
+  position: sticky;
+  top: 0;
+  z-index: 80;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--jt-line-hair);
+}
+
+.jt-header-spectrum {
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--jt-emerald) 0% 25%,
+    var(--jt-violet) 25% 50%,
+    var(--jt-cerulean) 50% 75%,
+    var(--jt-ochre) 75% 100%
+  );
+}
+
+.jt-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 4.1rem;
+}
+
+.jt-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--jt-ink);
+  text-decoration: none;
+  flex-shrink: 0;
+}
+.jt-brand:hover { text-decoration: none; }
+.jt-brand-meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+.jt-brand-name {
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+.jt-brand-domain {
+  font-family: var(--jt-font-mono);
+  font-size: 0.68rem;
+  color: var(--jt-ink-muted);
+  letter-spacing: 0.05em;
+}
+
+.jt-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.jt-nav-item { position: relative; }
+
+.jt-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.45rem 0.68rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--jt-ink);
+  border-radius: var(--jt-radius-sm);
+  white-space: nowrap;
+}
+.jt-nav-link:hover, .jt-nav-link.is-active {
+  background: var(--jt-grid-bg);
+  color: var(--jt-emerald-deep);
+  text-decoration: none;
+}
+.jt-nav-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.jt-dot-emerald { background: var(--jt-emerald); }
+.jt-dot-violet { background: var(--jt-violet); }
+.jt-dot-cerulean { background: var(--jt-cerulean); }
+.jt-dot-ochre { background: var(--jt-ochre); }
+
+.jt-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 270px;
+  padding: 0.5rem;
+  background: var(--jt-canvas);
+  border: 1px solid var(--jt-line-mid);
+  border-top: 3px solid var(--jt-emerald);
+  border-radius: 0 0 var(--jt-radius-md) var(--jt-radius-md);
+  box-shadow: 0 14px 30px rgba(17, 24, 39, 0.09);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  transition: opacity 0.14s ease, transform 0.14s ease;
+  z-index: 95;
+}
+.jt-nav-item:hover .jt-dropdown,
+.jt-nav-item:focus-within .jt-dropdown {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+.jt-dropdown a {
+  display: flex;
+  flex-direction: column;
+  padding: 0.48rem 0.65rem;
+  border-radius: var(--jt-radius-sm);
+  color: var(--jt-ink);
+  text-decoration: none;
+}
+.jt-dropdown a:hover {
+  background: var(--jt-grid-bg);
+  color: var(--jt-emerald-deep);
+}
+.jt-dropdown-label { font-size: 0.86rem; font-weight: 700; }
+.jt-dropdown-desc { font-size: 0.74rem; color: var(--jt-ink-muted); }
+
+.jt-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.jt-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 2.25rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--jt-line-mid);
+  border-radius: var(--jt-radius-sm);
+  background: var(--jt-canvas);
+  color: var(--jt-ink);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.jt-icon-btn:hover { background: var(--jt-grid-bg); border-color: var(--jt-ink); text-decoration: none; }
+.jt-mobile-toggle { display: none; }
+
+.jt-mobile-drawer {
+  display: none;
+  border-top: 1px solid var(--jt-line-hair);
+  background: var(--jt-canvas);
+  padding: 1rem 0 1.4rem;
+}
+.jt-mobile-drawer.is-open { display: block; }
+
+@media (max-width: 1080px) {
+  .jt-nav { display: none; }
+  .jt-mobile-toggle { display: inline-flex; }
+}
+@media (max-width: 560px) {
+  :root { --jt-gutter: 1rem; }
+  .jt-brand-domain { display: none; }
+  .jt-brand-name { font-size: 1rem; }
+  .jt-icon-btn { height: 2.05rem; padding: 0 0.55rem; font-size: 0.78rem; }
+}
+
+/* ---------------- 按钮与线路徽章 ---------------- */
+.jt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.55rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  border-radius: var(--jt-radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.jt-btn:hover { text-decoration: none; }
+.jt-btn-emerald { background: var(--jt-emerald); color: #FFFFFF; }
+.jt-btn-emerald:hover { background: var(--jt-emerald-deep); }
+.jt-btn-cerulean { background: var(--jt-cerulean); color: #FFFFFF; }
+.jt-btn-cerulean:hover { background: var(--jt-cerulean-deep); }
+.jt-btn-ink { background: var(--jt-ink); color: #FFFFFF; }
+.jt-btn-ink:hover { background: #1F2937; }
+.jt-btn-outline { background: #FFFFFF; color: var(--jt-ink); border-color: var(--jt-line-mid); }
+.jt-btn-outline:hover { background: var(--jt-grid-bg); border-color: var(--jt-ink); }
+.jt-btn-sm { padding: 0.34rem 0.68rem; font-size: 0.8rem; }
+
+.jt-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.16rem 0.52rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  border-radius: var(--jt-radius-sm);
+  border: 1px solid var(--jt-line-hair);
+  background: var(--jt-grid-bg);
+  color: var(--jt-ink);
+  white-space: nowrap;
+}
+.jt-badge-emerald { background: var(--jt-emerald-soft); border-color: var(--jt-emerald-ring); color: var(--jt-emerald-deep); }
+.jt-badge-violet { background: var(--jt-violet-soft); border-color: var(--jt-violet-ring); color: var(--jt-violet-deep); }
+.jt-badge-cerulean { background: var(--jt-cerulean-soft); border-color: var(--jt-cerulean-ring); color: var(--jt-cerulean-deep); }
+.jt-badge-ochre { background: var(--jt-ochre-soft); border-color: var(--jt-ochre-ring); color: var(--jt-ochre-deep); }
+
+/* ---------------- 全宽单栏首屏：交互坐标图谱舞台 (无双栏、无右卡、无四宫格) ---------------- */
+.jt-stage {
+  padding: 2rem 0 2.25rem;
+  background-color: var(--jt-grid-bg);
+  background-image:
+    linear-gradient(to right, rgba(203, 213, 225, 0.32) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(203, 213, 225, 0.32) 1px, transparent 1px);
+  background-size: 28px 28px;
+  border-bottom: 1px solid var(--jt-line-mid);
+}
+
+.jt-stage-top {
+  max-width: 960px;
+  margin-inline: auto;
+  text-align: center;
+  margin-bottom: 1.25rem;
+}
+
+.jt-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--jt-font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--jt-emerald-deep);
+  background: var(--jt-emerald-soft);
+  border: 1px solid var(--jt-emerald-ring);
+  padding: 0.22rem 0.7rem;
+  border-radius: var(--jt-radius-pill);
+  margin-bottom: 0.65rem;
+}
+
+.jt-h1 {
+  font-size: clamp(1.55rem, 3vw, 2.35rem);
+  margin-bottom: 0.55rem;
+}
+
+.jt-lead {
+  margin: 0 auto 1rem;
+  font-size: 0.96rem;
+  color: var(--jt-ink-body);
+  max-width: 780px;
+}
+
+.jt-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.jt-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.38rem 0.85rem;
+  border-radius: var(--jt-radius-pill);
+  border: 1px solid var(--jt-line-mid);
+  background: var(--jt-canvas);
+  color: var(--jt-ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.jt-pill:hover { border-color: var(--jt-ink); }
+.jt-pill.is-active {
+  background: var(--jt-ink);
+  color: #FFFFFF;
+  border-color: var(--jt-ink);
+}
+
+/* 交互 SVG 坐标图谱容器 */
+.jt-atlas-box {
+  background: var(--jt-canvas);
+  border: 1px solid var(--jt-line-mid);
+  border-radius: var(--jt-radius-lg);
+  padding: 1rem 1.15rem;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+}
+
+.jt-atlas-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--jt-line-hair);
+}
+
+.jt-atlas-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  font-size: 0.78rem;
+  color: var(--jt-ink-muted);
+}
+.jt-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.jt-scatter-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+.jt-scatter-svg {
+  display: block;
+  width: 100%;
+  min-width: 720px;
+  height: auto;
+}
+.jt-station-node {
+  cursor: pointer;
+  transition: transform 0.14s ease, opacity 0.14s ease;
+}
+.jt-station-node:hover circle.jt-node-ring {
+  stroke-width: 3.5;
+}
+.jt-station-node.is-dimmed {
+  opacity: 0.2;
+}
+
+/* 移动端横向价位滑轨（替代复杂坐标系缩放问题） */
+.jt-mobile-rail {
+  display: none;
+  gap: 0.6rem;
+  overflow-x: auto;
+  padding-bottom: 0.4rem;
+  -webkit-overflow-scrolling: touch;
+}
+.jt-rail-chip {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--jt-line-mid);
+  border-radius: var(--jt-radius-md);
+  background: var(--jt-panel);
+  text-align: left;
+  cursor: pointer;
+  min-width: 132px;
+}
+.jt-rail-chip.is-selected {
+  border-color: var(--jt-emerald);
+  background: var(--jt-emerald-soft);
+}
+
+@media (max-width: 720px) {
+  .jt-scatter-wrap { display: none; }
+  .jt-mobile-rail { display: flex; }
+}
+
+/* 联动站台详情抽屉（位于图谱下方全宽展示） */
+.jt-inspector {
+  margin-top: 0.9rem;
+  padding: 0.95rem 1.1rem;
+  border-radius: var(--jt-radius-md);
+  border: 1px solid var(--jt-emerald-ring);
+  background: var(--jt-emerald-soft);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* ---------------- 通用区块 ---------------- */
+.jt-section {
+  padding: 2.5rem 0;
+  border-bottom: 1px solid var(--jt-line-hair);
+}
+.jt-section-alt { background: var(--jt-grid-bg); }
+
+.jt-sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 0.9rem;
+  margin-bottom: 1.25rem;
+}
+.jt-sec-sub {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  color: var(--jt-ink-muted);
+}
+
+/* ---------------- 手风琴名录行 (Accordion 20 Brands) ---------------- */
+.jt-accordion-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.jt-acc-item {
+  background: var(--jt-canvas);
+  border: 1px solid var(--jt-line-mid);
+  border-radius: var(--jt-radius-md);
+  overflow: hidden;
+}
+.jt-acc-item.is-rank1 {
+  border-left: 5px solid var(--jt-emerald);
+}
+.jt-acc-item.is-shanyue {
+  border-left: 5px solid var(--jt-cerulean);
+}
+.jt-acc-item.is-amm {
+  border-left: 5px solid var(--jt-ochre);
+}
+
+.jt-acc-summary {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 52px minmax(140px, 1.05fr) 155px minmax(150px, 1fr) minmax(185px, 1.2fr) 140px;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.8rem 1rem;
+  cursor: pointer;
+}
+.jt-acc-summary::-webkit-details-marker { display: none; }
+.jt-acc-summary:hover { background: var(--jt-panel); }
+
+.jt-rank-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 28px;
+  border-radius: var(--jt-radius-sm);
+  font-family: var(--jt-font-mono);
+  font-size: 0.82rem;
+  font-weight: 800;
+  background: var(--jt-grid-bg);
+  color: var(--jt-ink);
+  border: 1px solid var(--jt-line-mid);
+}
+.jt-rank-pill.is-top1 {
+  background: var(--jt-emerald);
+  color: #FFFFFF;
+  border-color: var(--jt-emerald);
+}
+
+.jt-acc-body {
+  padding: 1rem 1.15rem;
+  border-top: 1px solid var(--jt-line-hair);
+  background: var(--jt-panel);
+}
+
+.jt-plan-row-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.7rem;
+  margin-top: 0.75rem;
+}
+
+.jt-plan-cell {
+  background: var(--jt-canvas);
+  border: 1px solid var(--jt-line-mid);
+  border-radius: var(--jt-radius-sm);
+  padding: 0.75rem;
+}
+
+@media (max-width: 960px) {
+  .jt-acc-summary {
+    grid-template-columns: 48px 1fr auto;
+  }
+  .jt-acc-col-hide-md { display: none; }
+}
+
+/* ---------------- 四线水平地铁轨道目录 (替代宫格卡片) ---------------- */
+.jt-tracks-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.jt-metro-track {
+  background: var(--jt-canvas);
+  border: 1px solid var(--jt-line-mid);
+  border-radius: var(--jt-radius-md);
+  padding: 1rem 1.15rem;
+}
+
+.jt-track-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.85rem;
+}
+
+.jt-track-rail {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding-top: 0.85rem;
+  border-top: 4px solid var(--jt-emerald);
+}
+.jt-track-rail.is-violet { border-top-color: var(--jt-violet); }
+.jt-track-rail.is-cerulean { border-top-color: var(--jt-cerulean); }
+.jt-track-rail.is-ochre { border-top-color: var(--jt-ochre); }
+
+.jt-station-stop {
+  position: relative;
+  flex: 1 1 210px;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--jt-line-hair);
+  border-radius: var(--jt-radius-sm);
+  background: var(--jt-panel);
+  text-decoration: none;
+  color: var(--jt-ink);
+}
+.jt-station-stop:hover {
+  border-color: var(--jt-ink);
+  background: var(--jt-canvas);
+  text-decoration: none;
+}
+.jt-station-stop::before {
+  content: '';
+  position: absolute;
+  top: -15px;
+  left: 14px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 3px solid var(--jt-ink);
+}
+
+/* ---------------- 交互舞台 Tab 与表单 ---------------- */
+.jt-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.9rem;
+}
+
+.jt-tab-panel { display: none; }
+.jt-tab-panel.is-active { display: block; }
+
+.jt-split-lab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .jt-split-lab { grid-template-columns: 1fr; }
+}
+
+.jt-card {
+  background: var(--jt-canvas);
+  border: 1px solid var(--jt-line-mid);
+  border-radius: var(--jt-radius-md);
+  padding: 1.15rem;
+}
+
+.jt-input, .jt-select {
+  width: 100%;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--jt-line-mid);
+  border-radius: var(--jt-radius-sm);
+  font-size: 0.9rem;
+  font-family: inherit;
+  background: var(--jt-canvas);
+  color: var(--jt-ink);
+}
+
+/* ---------------- 通用栅格与排版 ---------------- */
+.jt-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem;
+}
+.jt-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.1rem;
+}
+@media (max-width: 880px) {
+  .jt-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .jt-grid-2, .jt-grid-3 { grid-template-columns: 1fr; }
+}
+
+.jt-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--jt-line-mid);
+  border-radius: var(--jt-radius-md);
+  background: var(--jt-canvas);
+}
+.jt-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.jt-table th, .jt-table td {
+  padding: 0.7rem 0.85rem;
+  border-bottom: 1px solid var(--jt-line-hair);
+  text-align: left;
+  vertical-align: middle;
+}
+.jt-table th {
+  background: var(--jt-grid-bg);
+  font-size: 0.78rem;
+  color: var(--jt-ink-muted);
+  white-space: nowrap;
+}
+
+/* ---------------- FAQ 手风琴与页脚 ---------------- */
+.jt-faq-item {
+  background: var(--jt-canvas);
+  border: 1px solid var(--jt-line-mid);
+  border-radius: var(--jt-radius-sm);
+  margin-bottom: 0.5rem;
+}
+.jt-faq-item summary {
+  padding: 0.8rem 1rem;
+  font-weight: 700;
+  color: var(--jt-ink);
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  list-style: none;
+}
+.jt-faq-item summary::-webkit-details-marker { display: none; }
+.jt-faq-body {
+  padding: 0 1rem 0.9rem;
+  font-size: 0.9rem;
+  color: var(--jt-ink-body);
+  border-top: 1px solid var(--jt-line-hair);
+  padding-top: 0.7rem;
+}
+
+/* 文章三栏工程阅读布局 */
+.jt-article-shell {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) 260px;
+  gap: 1.5rem;
+  align-items: start;
+}
+.jt-article-shell > * { min-width: 0; }
+@media (max-width: 1120px) {
+  .jt-article-shell { grid-template-columns: minmax(0, 1fr) 250px; }
+  .jt-toc-aside { display: none; }
+}
+@media (max-width: 820px) {
+  .jt-article-shell { grid-template-columns: 1fr; }
+}
+
+.jt-prose h2 { font-size: 1.32rem; margin: 1.65rem 0 0.65rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--jt-line-hair); }
+.jt-prose h3 { font-size: 1.08rem; margin: 1.25rem 0 0.5rem; }
+.jt-prose p { margin: 0 0 0.95rem; }
+.jt-prose pre {
+  background: #0F172A;
+  color: #E2E8F0;
+  padding: 0.9rem 1rem;
+  border-radius: var(--jt-radius-md);
+  overflow-x: auto;
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+.jt-callout {
+  padding: 0.85rem 1rem;
+  border-radius: var(--jt-radius-sm);
+  border-left: 4px solid var(--jt-emerald);
+  background: var(--jt-emerald-soft);
+  margin: 1rem 0;
+  font-size: 0.9rem;
+}
+.jt-callout.is-warn {
+  border-left-color: var(--jt-ochre);
+  background: var(--jt-ochre-soft);
+}
+
+/* 页脚 */
+.jt-footer {
+  background: var(--jt-grid-bg);
+  border-top: 2px solid var(--jt-line-bold);
+  padding: 2.25rem 0 1.75rem;
+}
+.jt-footer-grid {
+  display: grid;
+  grid-template-columns: 1.2fr repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+@media (max-width: 900px) {
+  .jt-footer-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  .jt-footer-grid { grid-template-columns: 1fr; }
+}
+.jt-footer-links {
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.86rem;
+}
+.jt-footer-links a { color: var(--jt-ink-body); }
+.jt-footer-links a:hover { color: var(--jt-emerald-deep); }
